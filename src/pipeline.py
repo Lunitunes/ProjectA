@@ -1,0 +1,168 @@
+"""
+Orchestrates the full extraction pipeline:
+  txt input → chunk → prefilter → mock-LLM extract → validate → duplicate detect → write outputs
+"""
+
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+
+from .chunker import chunk_text
+from .prefilter import passes_prefilter
+from .extractor import extract_entry
+from .validator import validate_entry
+from .duplicate import find_duplicates
+
+
+def run_pipeline(input_path: str, output_dir: str = "output") -> dict:
+    """
+    Run the pipeline on a .txt file. Writes all output files into output_dir.
+    Returns a summary dict.
+    """
+    src = Path(input_path)
+    out = Path(output_dir)
+    out.mkdir(parents=True, exist_ok=True)
+
+    text = src.read_text(encoding="utf-8")
+    source_name = src.name
+
+    chunks = chunk_text(text)
+
+    accepted: list[dict] = []
+    rejected: list[dict] = []
+    validation_errors: list[dict] = []
+    entry_counter = 1
+
+    for chunk in chunks:
+        passes, failed_checks = passes_prefilter(chunk["text"])
+        if not passes:
+            rejected.append(_rejected_chunk(chunk, source_name, failed_checks))
+            continue
+
+        entry = extract_entry(chunk, source_name, entry_counter)
+        errors = validate_entry(entry)
+
+        if errors:
+            validation_errors.extend(errors)
+            rejected.append(_rejected_chunk(
+                chunk, source_name, ["schema_validation_error"],
+                reason=f"validation failed: {errors[0]['error']}",
+            ))
+        else:
+            accepted.append(entry)
+            entry_counter += 1
+
+    duplicates = find_duplicates(accepted)
+
+    _write_json(out / "accepted_entries.json",     accepted)
+    _write_json(out / "rejected_chunks.json",      rejected)
+    _write_json(out / "validation_errors.json",    validation_errors)
+    _write_json(out / "duplicate_candidates.json", duplicates)
+    (out / "extraction_report.md").write_text(
+        _build_report(source_name, chunks, accepted, rejected, validation_errors, duplicates),
+        encoding="utf-8",
+    )
+
+    return {
+        "total_chunks":      len(chunks),
+        "accepted":          len(accepted),
+        "rejected":          len(rejected),
+        "validation_errors": len(validation_errors),
+        "duplicates":        len(duplicates),
+    }
+
+
+def _rejected_chunk(
+    chunk: dict,
+    source_name: str,
+    failed_checks: list[str],
+    reason: str = "",
+) -> dict:
+    derived_reason = reason or _reason_from_checks(failed_checks)
+    return {
+        "status":          "rejected",
+        "reason":          derived_reason,
+        "failed_checks":   failed_checks,
+        "chunk_id":        f"chunk_{chunk['chunk_index']:04d}",
+        "source_document": source_name,
+    }
+
+
+def _reason_from_checks(checks: list[str]) -> str:
+    labels = {
+        "not_mandi_specific":                   "No Mandi/Garo community reference",
+        "not_climate_related":                  "No climate or agriculture domain keyword",
+        "methodology_only":                     "Methodology-only content",
+        "literature_review_only":               "Literature review content",
+        "other_community":                      "Content about another community",
+        "political_without_climate_knowledge":  "Political or land-rights content without climate knowledge",
+        "generic_bangladesh_content":           "Generic Bangladesh content",
+        "too_vague":                            "Too vague to stand alone",
+        "no_practical_decision_value":          "No practical decision value",
+        "schema_validation_error":              "Schema validation error",
+    }
+    return "; ".join(labels.get(c, c) for c in checks)
+
+
+def _write_json(path: Path, data: list) -> None:
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+def _build_report(
+    source: str,
+    chunks: list,
+    accepted: list,
+    rejected: list,
+    errors: list,
+    duplicates: list,
+) -> str:
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    lines = [
+        "# Extraction Report",
+        "",
+        f"**Source:** {source}  ",
+        f"**Date:** {now}",
+        "",
+        "## Summary",
+        "",
+        "| Metric | Count |",
+        "|--------|-------|",
+        f"| Total chunks processed | {len(chunks)} |",
+        f"| Accepted entries | {len(accepted)} |",
+        f"| Rejected chunks | {len(rejected)} |",
+        f"| Validation errors | {len(errors)} |",
+        f"| Duplicate candidate pairs | {len(duplicates)} |",
+        "",
+        "## Accepted Entries",
+        "",
+    ]
+
+    if accepted:
+        for e in accepted:
+            preview = e["standardized_statement"][:100].replace("\n", " ")
+            conf_short = e["confidence_level"].split(" — ")[0]
+            lines.append(
+                f"- **{e['id']}** | {e['category']} | {conf_short}  \n"
+                f"  > {preview}..."
+            )
+    else:
+        lines.append("_No entries accepted._")
+
+    lines += ["", "## Rejection Reasons", ""]
+
+    check_counts: dict[str, int] = {}
+    for r in rejected:
+        for check in r.get("failed_checks", []):
+            check_counts[check] = check_counts.get(check, 0) + 1
+    for check, count in sorted(check_counts.items(), key=lambda x: -x[1]):
+        lines.append(f"- `{check}`: {count} chunk(s)")
+
+    if duplicates:
+        lines += ["", "## Duplicate Candidates", ""]
+        for d in duplicates:
+            lines.append(
+                f"- {d['entry_id_a']} ↔ {d['entry_id_b']} "
+                f"(similarity: {d['similarity_score']})"
+            )
+
+    return "\n".join(lines) + "\n"

@@ -1,0 +1,32 @@
+[
+  {
+    "status": "rejected",
+    "reason": "Methodology-only content; No Mandi/Garo community reference",
+    "failed_checks": [
+      "methodology_only",
+      "not_mandi_specific"
+    ],
+    "chunk_id": "chunk_0003",
+    "source_document": "sample_clean_input.txt"
+  },
+  {
+    "status": "rejected",
+    "reason": "Content about another community; Political or land-rights content without climate knowledge",
+    "failed_checks": [
+      "other_community",
+      "political_without_climate_knowledge"
+    ],
+    "chunk_id": "chunk_0004",
+    "source_document": "sample_clean_input.txt"
+  },
+  {
+    "status": "rejected",
+    "reason": "No Mandi/Garo community reference; Political or land-rights content without climate knowledge",
+    "failed_checks": [
+      "not_mandi_specific",
+      "political_without_climate_knowledge"
+    ],
+    "chunk_id": "chunk_0007",
+    "source_document": "sample_clean_input.txt"
+  }
+]

@@ -1,0 +1,144 @@
+[
+  {
+    "id": "MK-CL-001",
+    "raw_text": "The Mandi community observes the Wangala festival each autumn to mark the end of the harvest season. Wangala is a major ceremonial event involving music, dance, and offerings to the deity Saljong. Community members wear traditional dress and gather for several days of celebration.",
+    "standardized_statement": "The Mandi community observes the Wangala festival each autumn to mark the end of the harvest season. Wangala is a major ceremonial event involving music, dance, and offerings to the deity Saljong. Community members wear traditional dress and gather for several days of celebration.",
+    "location": "not documented in source",
+    "knowledge_type": "Traditional environmental observations",
+    "category": "Seasonal Observation",
+    "context_of_use": "When observing environmental or seasonal conditions",
+    "action_taken": [
+      "Apply knowledge to farming or land-use decision"
+    ],
+    "exceptions": [
+      "May vary by specific location or year"
+    ],
+    "confidence_level": "Low — single mention without corroboration",
+    "cultural_notes": "Cultural transmission not documented in source.",
+    "source": {
+      "citation": "sample_edge_cases_input.txt",
+      "page": "page not available",
+      "location": "not documented in source"
+    },
+    "keywords": [
+      "season",
+      "harvest",
+      "traditional",
+      "indigenous knowledge"
+    ]
+  },
+  {
+    "id": "MK-CL-002",
+    "raw_text": "Mandi farmers have noticed that the Sal tree in Modhupur flowers earlier than it did in their parents' generation. The early flowering is associated with warmer temperatures in February and March. Some farmers take this as a rough indicator that the monsoon may arrive earlier, but not all households agree on the reliability of this sign.",
+    "standardized_statement": "Mandi farmers have noticed that the Sal tree in Modhupur flowers earlier than it did in their parents' generation. The early flowering is associated with warmer temperatures in February and March. Some farmers take this as a rough indicator that the monsoon may arrive earlier, but not all households agree on the reliability of this sign.",
+    "location": "not documented in source",
+    "knowledge_type": "Local indicators of climate variability",
+    "category": "Seasonal Observation",
+    "context_of_use": "When observing environmental or seasonal conditions",
+    "action_taken": [
+      "Apply knowledge to farming or land-use decision"
+    ],
+    "exceptions": [
+      "May vary by specific location or year"
+    ],
+    "confidence_level": "Low — single mention without corroboration",
+    "cultural_notes": "Cultural transmission not documented in source.",
+    "source": {
+      "citation": "sample_edge_cases_input.txt",
+      "page": "page not available",
+      "location": "not documented in source"
+    },
+    "keywords": [
+      "monsoon",
+      "indicator",
+      "tree",
+      "indigenous knowledge"
+    ]
+  },
+  {
+    "id": "MK-CL-003",
+    "raw_text": "Some Garo elders believe that when a certain species of large ant moves its nest to higher ground, it may indicate that heavy rain is coming. However, not all community members use this indicator, and younger farmers in particular said they did not follow this practice. The species of ant was not identified in the interviews.",
+    "standardized_statement": "Some Garo elders believe that when a certain species of large ant moves its nest to higher ground, it may indicate that heavy rain is coming. However, not all community members use this indicator, and younger farmers in particular said they did not follow this practice. The species of ant was not identified in the interviews.",
+    "location": "not documented in source",
+    "knowledge_type": "Local indicators of climate variability",
+    "category": "Rain Prediction",
+    "context_of_use": "When observing environmental or seasonal conditions",
+    "action_taken": [
+      "Apply knowledge to farming or land-use decision"
+    ],
+    "exceptions": [
+      "May vary by specific location or year"
+    ],
+    "confidence_level": "Low — single mention without corroboration",
+    "cultural_notes": "Cultural transmission not documented in source.",
+    "source": {
+      "citation": "sample_edge_cases_input.txt",
+      "page": "page not available",
+      "location": "not documented in source"
+    },
+    "keywords": [
+      "rain",
+      "elder",
+      "indicator",
+      "indigenous knowledge"
+    ]
+  },
+  {
+    "id": "MK-CL-004",
+    "raw_text": "The Mandi community in Bangladesh practices a form of shifting cultivation known locally as jhum. Jhum involves clearing forest land, burning the residue, and planting crops in the ash-enriched soil. The practice has declined significantly in recent decades due to government restrictions and reduced forest access, and many households have shifted to settled agriculture.",
+    "standardized_statement": "The Mandi community in Bangladesh practices a form of shifting cultivation known locally as jhum. Jhum involves clearing forest land, burning the residue, and planting crops in the ash-enriched soil. The practice has declined significantly in recent decades due to government restrictions and reduced forest access, and many households have shifted to settled agriculture.",
+    "location": "not documented in source",
+    "knowledge_type": "Local indicators of climate variability",
+    "category": "Soil Assessment",
+    "context_of_use": "When observing environmental or seasonal conditions",
+    "action_taken": [
+      "Apply knowledge to farming or land-use decision"
+    ],
+    "exceptions": [
+      "May vary by specific location or year"
+    ],
+    "confidence_level": "Low — single mention without corroboration",
+    "cultural_notes": "Cultural transmission not documented in source.",
+    "source": {
+      "citation": "sample_edge_cases_input.txt",
+      "page": "page not available",
+      "location": "not documented in source"
+    },
+    "keywords": [
+      "soil",
+      "crop",
+      "crops",
+      "plant",
+      "agriculture",
+      "jhum"
+    ]
+  },
+  {
+    "id": "MK-CL-005",
+    "raw_text": "Garo farmers report that flooding patterns in the Brahmaputra floodplain have become less predictable over the past fifteen years. They say it is now harder to know when to move livestock to higher ground before floodwater arrives. Source details for this observation were not documented.",
+    "standardized_statement": "Garo farmers report that flooding patterns in the Brahmaputra floodplain have become less predictable over the past fifteen years. They say it is now harder to know when to move livestock to higher ground before floodwater arrives. Source details for this observation were not documented.",
+    "location": "not documented in source",
+    "knowledge_type": "Seasonal forecasting practices",
+    "category": "Flood Response",
+    "context_of_use": "When observing environmental or seasonal conditions",
+    "action_taken": [
+      "Apply knowledge to farming or land-use decision"
+    ],
+    "exceptions": [
+      "May vary by specific location or year"
+    ],
+    "confidence_level": "Low — single mention without corroboration",
+    "cultural_notes": "Cultural transmission not documented in source.",
+    "source": {
+      "citation": "sample_edge_cases_input.txt",
+      "page": "page not available",
+      "location": "not documented in source"
+    },
+    "keywords": [
+      "flood",
+      "indigenous knowledge",
+      "indigenous knowledge",
+      "indigenous knowledge"
+    ]
+  }
+]
