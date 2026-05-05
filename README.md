@@ -1,10 +1,11 @@
 # Mandi/Garo Climate Knowledge Extraction Pipeline
 
-Extracts climate-related Indigenous knowledge entries from plain-text source documents about the Mandi/Garo community in Bangladesh.
+Extracts climate-related Indigenous knowledge entries from plain-text or PDF source documents about the Mandi/Garo community in Bangladesh.
 
 ## Requirements
 
 - Python 3.9+
+- pypdf>=4.0 (PDF text extraction)
 - pytest (for tests only)
 
 ```bash
@@ -13,8 +14,16 @@ pip install -r requirements.txt
 
 ## Usage
 
+Run on a `.txt` file:
+
 ```bash
 python run.py data/sample_clean_input.txt
+```
+
+Run on a `.pdf` file:
+
+```bash
+python run.py data/input/document.pdf --output-dir output/pdf/
 ```
 
 Optional — specify a different output directory:
@@ -22,6 +31,18 @@ Optional — specify a different output directory:
 ```bash
 python run.py data/sample_noisy_academic_input.txt --output-dir results/
 ```
+
+## PDF input
+
+Place PDF files in `data/input/` (or any path you pass to the CLI).
+
+- Text is extracted page-by-page using pypdf.
+- Page numbers are preserved and attached to each chunk and accepted entry (`source.page`).
+- If a page contains no extractable text, a warning is recorded in `ingestion_warnings.json` and the page is skipped.
+- Scanned or image-only PDFs are not supported. Text cannot be extracted from image pages; those pages are recorded as warnings.
+- If a PDF cannot be opened at all, a single warning is recorded and the file is skipped without crashing.
+
+`.txt` files continue to work as before. Source page is recorded as `"page not available"` for text files.
 
 ## Sample Inputs
 
@@ -46,6 +67,7 @@ All outputs are written to `output/` (or the directory you specify):
 | `validation_errors.json` | Schema errors for any invalid entries |
 | `duplicate_candidates.json` | Entry pairs with Jaccard similarity ≥ 0.7 |
 | `extraction_report.md` | Human-readable summary |
+| `ingestion_warnings.json` | Warnings for empty pages, unreadable PDFs, or unsupported file types |
 
 ## Running tests
 
@@ -56,8 +78,9 @@ pytest
 ## Architecture
 
 ```
-run.py                              CLI entry point
+run.py                              CLI entry point (.txt and .pdf accepted)
 src/
+  ingestion.py                      Load .txt or .pdf files into chunks with page metadata
   chunker.py                        Split text on double newlines
   prefilter.py                      Rule-based filter (community + domain keywords)
   extractor.py                      Mock LLM — assigns structured fields via heuristics
@@ -65,6 +88,7 @@ src/
   duplicate.py                      Jaccard similarity duplicate detection
   pipeline.py                       Orchestrates all stages, writes output files
 data/
+  input/                            Place PDF files here
   sample_clean_input.txt            Smoke-test input (clean, clear examples)
   sample_noisy_academic_input.txt   Realistic noisy academic text
   sample_edge_cases_input.txt       Difficult and borderline cases
@@ -72,7 +96,7 @@ data/
 
 ## Mock LLM mode
 
-`extractor.py` simulates LLM extraction using keyword heuristics. It assigns `knowledge_type`, `category`, `confidence_level`, and the observe-and-respond fields without calling an external API. Replace `extract_entry()` in `pipeline.py` with a real LLM call in iteration 3.
+`extractor.py` simulates LLM extraction using keyword heuristics. It assigns `knowledge_type`, `category`, `confidence_level`, and the observe-and-respond fields without calling an external API. Replace `extract_entry()` with a real LLM call in a later LLM-integration iteration after PDF ingestion is working.
 
 ## Rejected chunk schema
 

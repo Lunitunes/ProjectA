@@ -126,7 +126,7 @@ def extract_entry(chunk: dict, source_file: str, entry_number: int) -> dict:
         "cultural_notes":        "Cultural transmission not documented in source.",
         "source": {
             "citation": source_file,
-            "page":     "page not available",
+            "page":     chunk.get("page", "page not available"),
             "location": "not documented in source",
         },
         "keywords": keywords,

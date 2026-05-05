@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(Get-ChildItem -Path \"c:\\\\Users\\\\Mattb\\\\UniCode\\\\ProjectA\" -Recurse -Force | Where-Object { $_.FullName -notmatch '\\\\.git|__pycache__' } | Sort-Object FullName | Format-Table -AutoSize)",
+      "Bash(python -m pytest tests/ -v)",
+      "Bash(python -c \"import json; entries=json.loads\\(open\\('output/pdf_test/accepted_entries.json'\\).read\\(\\)\\); [print\\(f'{e[\\\\\"id\\\\\"]} | page={e[\\\\\"source\\\\\"][\\\\\"page\\\\\"]} | {e[\\\\\"category\\\\\"]}'\\) for e in entries]\")"
+    ]
+  }
+}

@@ -1,13 +1,13 @@
 """
 Orchestrates the full extraction pipeline:
-  txt input → chunk → prefilter → mock-LLM extract → validate → duplicate detect → write outputs
+  txt/pdf input → ingest → prefilter → mock-LLM extract → validate → duplicate detect → write outputs
 """
 
 import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .chunker import chunk_text
+from .ingestion import ingest_file
 from .prefilter import passes_prefilter
 from .extractor import extract_entry
 from .validator import validate_entry
@@ -16,17 +16,14 @@ from .duplicate import find_duplicates
 
 def run_pipeline(input_path: str, output_dir: str = "output") -> dict:
     """
-    Run the pipeline on a .txt file. Writes all output files into output_dir.
+    Run the pipeline on a .txt or .pdf file. Writes all output files into output_dir.
     Returns a summary dict.
     """
     src = Path(input_path)
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=True)
 
-    text = src.read_text(encoding="utf-8")
-    source_name = src.name
-
-    chunks = chunk_text(text)
+    chunks, ingestion_warnings, source_name = ingest_file(src)
 
     accepted: list[dict] = []
     rejected: list[dict] = []
@@ -58,17 +55,19 @@ def run_pipeline(input_path: str, output_dir: str = "output") -> dict:
     _write_json(out / "rejected_chunks.json",      rejected)
     _write_json(out / "validation_errors.json",    validation_errors)
     _write_json(out / "duplicate_candidates.json", duplicates)
+    _write_json(out / "ingestion_warnings.json",   ingestion_warnings)
     (out / "extraction_report.md").write_text(
-        _build_report(source_name, chunks, accepted, rejected, validation_errors, duplicates),
+        _build_report(source_name, chunks, accepted, rejected, validation_errors, duplicates, ingestion_warnings),
         encoding="utf-8",
     )
 
     return {
-        "total_chunks":      len(chunks),
-        "accepted":          len(accepted),
-        "rejected":          len(rejected),
-        "validation_errors": len(validation_errors),
-        "duplicates":        len(duplicates),
+        "total_chunks":        len(chunks),
+        "accepted":            len(accepted),
+        "rejected":            len(rejected),
+        "validation_errors":   len(validation_errors),
+        "duplicates":          len(duplicates),
+        "ingestion_warnings":  len(ingestion_warnings),
     }
 
 
@@ -85,6 +84,7 @@ def _rejected_chunk(
         "failed_checks":   failed_checks,
         "chunk_id":        f"chunk_{chunk['chunk_index']:04d}",
         "source_document": source_name,
+        "page":            chunk.get("page", "page not available"),
     }
 
 
@@ -115,6 +115,7 @@ def _build_report(
     rejected: list,
     errors: list,
     duplicates: list,
+    ingestion_warnings: list | None = None,
 ) -> str:
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     lines = [
@@ -164,5 +165,11 @@ def _build_report(
                 f"- {d['entry_id_a']} ↔ {d['entry_id_b']} "
                 f"(similarity: {d['similarity_score']})"
             )
+
+    if ingestion_warnings:
+        lines += ["", "## Ingestion Warnings", ""]
+        for w in ingestion_warnings:
+            page_label = f"page {w['page']}" if w["page"] not in ("not available", "not applicable") else w["page"]
+            lines.append(f"- `{w['source_document']}` ({page_label}): {w['warning']}")
 
     return "\n".join(lines) + "\n"

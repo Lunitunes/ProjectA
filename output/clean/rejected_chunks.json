@@ -7,7 +7,8 @@
       "not_mandi_specific"
     ],
     "chunk_id": "chunk_0003",
-    "source_document": "sample_clean_input.txt"
+    "source_document": "sample_clean_input.txt",
+    "page": "page not available"
   },
   {
     "status": "rejected",
@@ -17,7 +18,8 @@
       "political_without_climate_knowledge"
     ],
     "chunk_id": "chunk_0004",
-    "source_document": "sample_clean_input.txt"
+    "source_document": "sample_clean_input.txt",
+    "page": "page not available"
   },
   {
     "status": "rejected",
@@ -27,6 +29,7 @@
       "political_without_climate_knowledge"
     ],
     "chunk_id": "chunk_0007",
-    "source_document": "sample_clean_input.txt"
+    "source_document": "sample_clean_input.txt",
+    "page": "page not available"
   }
 ]

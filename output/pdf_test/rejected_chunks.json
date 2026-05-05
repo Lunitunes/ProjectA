@@ -1,0 +1,32 @@
+[
+  {
+    "status": "rejected",
+    "reason": "Methodology-only content",
+    "failed_checks": [
+      "methodology_only"
+    ],
+    "chunk_id": "chunk_0000",
+    "source_document": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf",
+    "page": "1"
+  },
+  {
+    "status": "rejected",
+    "reason": "Methodology-only content",
+    "failed_checks": [
+      "methodology_only"
+    ],
+    "chunk_id": "chunk_0000",
+    "source_document": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf",
+    "page": "2"
+  },
+  {
+    "status": "rejected",
+    "reason": "No Mandi/Garo community reference",
+    "failed_checks": [
+      "not_mandi_specific"
+    ],
+    "chunk_id": "chunk_0000",
+    "source_document": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf",
+    "page": "9"
+  }
+]
