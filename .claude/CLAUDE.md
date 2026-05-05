@@ -7,9 +7,17 @@ Always follow the extraction rules in `.claude/docs/extraction-criteria.md`, but
 - validation logic depends on the full criteria
 - you are unsure about an extraction rule
 
+
+
 For normal coding tasks, use the summarized rules below.
 
-Do not scan large files, full documents, or the whole repository unless needed for the current task. Prefer reading only the files directly relevant to the requested change.
+## Token Control
+
+Do not read generated output files, real PDFs, previous task files, or large data files unless the current task explicitly requires them.
+
+Before opening additional files beyond the current task and this file, briefly state which files are needed.
+
+Never scan the full repository automatically.
 
 ## Summary Rules
 

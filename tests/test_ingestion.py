@@ -242,3 +242,84 @@ def test_chunk_ids_are_unique_within_document(tmp_path):
     chunks, _, _ = ingest_file(f)
     ids = [c["chunk_id"] for c in chunks]
     assert len(ids) == len(set(ids))
+
+
+# ---------------------------------------------------------------------------
+# Repeated header/footer removal
+# ---------------------------------------------------------------------------
+
+def test_repeated_header_is_removed_from_pdf_chunks(tmp_path):
+    pdf = tmp_path / "doc.pdf"
+    pdf.write_bytes(b"%PDF-1.4")
+    header = "My Journal Vol 2 Issue 1, 2023"
+    page1 = f"{header}\nGaro farmers plant crops after seasonal flooding recedes each year."
+    page2 = f"{header}\nMandi elders predict rainfall by watching bird behaviour at dawn."
+    reader = _mock_reader([page1, page2])
+    with patch("src.ingestion.PdfReader", return_value=reader):
+        chunks, _, _ = ingest_file(pdf)
+    all_text = " ".join(c["text"] for c in chunks)
+    assert header.lower() not in all_text.lower()
+
+
+def test_repeated_header_removal_is_generic_not_hardcoded(tmp_path):
+    pdf = tmp_path / "doc.pdf"
+    pdf.write_bytes(b"%PDF-1.4")
+    header = "Different Journal Name Entirely Vol 99"
+    page1 = f"{header}\nMandi farmers observe soil texture before the planting season begins."
+    page2 = f"{header}\nGaro elders predict seasonal rainfall using local bird behaviour patterns."
+    reader = _mock_reader([page1, page2])
+    with patch("src.ingestion.PdfReader", return_value=reader):
+        chunks, _, _ = ingest_file(pdf)
+    all_text = " ".join(c["text"] for c in chunks)
+    assert header.lower() not in all_text.lower()
+
+
+def test_page_number_only_lines_are_removed(tmp_path):
+    pdf = tmp_path / "doc.pdf"
+    pdf.write_bytes(b"%PDF-1.4")
+    page1 = "1\nGaro farmers plant crops after seasonal rainfall arrives in the region each year."
+    page2 = "2\nMandi elders predict flooding by watching the river level rise in the wet season."
+    reader = _mock_reader([page1, page2])
+    with patch("src.ingestion.PdfReader", return_value=reader):
+        chunks, _, _ = ingest_file(pdf)
+    for c in chunks:
+        assert c["text"].strip() not in ("1", "2", "- 1 -", "- 2 -")
+
+
+def test_page_metadata_preserved_after_header_removal(tmp_path):
+    pdf = tmp_path / "doc.pdf"
+    pdf.write_bytes(b"%PDF-1.4")
+    header = "Academic Journal Title Vol 1 Issue 2"
+    page1 = f"{header}\nGaro farmers observe flooding and move crops to elevated land each year."
+    page2 = f"{header}\nMandi elders predict rainfall using bird behaviour in the local environment."
+    reader = _mock_reader([page1, page2])
+    with patch("src.ingestion.PdfReader", return_value=reader):
+        chunks, _, _ = ingest_file(pdf)
+    pages = {c["page"] for c in chunks}
+    assert "1" in pages
+    assert "2" in pages
+
+
+def test_nonrepeated_content_is_not_removed(tmp_path):
+    pdf = tmp_path / "doc.pdf"
+    pdf.write_bytes(b"%PDF-1.4")
+    page1 = "Garo farmers observe soil texture before the planting season begins each year."
+    page2 = "Mandi elders predict seasonal rainfall using bird behaviour and cloud patterns."
+    reader = _mock_reader([page1, page2])
+    with patch("src.ingestion.PdfReader", return_value=reader):
+        chunks, _, _ = ingest_file(pdf)
+    # Both pages have unique content — nothing should be removed
+    assert len(chunks) >= 2
+
+
+def test_single_page_pdf_skips_repeated_line_detection(tmp_path):
+    pdf = tmp_path / "single.pdf"
+    pdf.write_bytes(b"%PDF-1.4")
+    header = "Header That Appears Once Only"
+    page1 = f"{header}\nGaro farmers plant crops after seasonal rainfall arrives in the region."
+    reader = _mock_reader([page1])
+    with patch("src.ingestion.PdfReader", return_value=reader):
+        chunks, _, _ = ingest_file(pdf)
+    # With only one page, no lines should be detected as repeated
+    all_text = " ".join(c["text"] for c in chunks)
+    assert header.lower() in all_text.lower()

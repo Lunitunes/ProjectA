@@ -69,6 +69,25 @@ All outputs are written to `output/` (or the directory you specify):
 | `extraction_report.md` | Human-readable summary |
 | `ingestion_warnings.json` | Warnings for empty pages, unreadable PDFs, or unsupported file types |
 | `chunks_debug.json` | All chunks before filtering — for inspecting chunk quality |
+| `performance_report.json` | Runtime, memory, CPU, and stage timing metrics for the run |
+
+## Performance tracking
+
+Every pipeline run writes `performance_report.json` to the output directory. The file records:
+
+- **`run_id`** — timestamp-based identifier for the run
+- **`total_runtime_seconds`** — wall-clock time from start to finish
+- **`peak_memory_mb`** — peak RSS memory in MB (requires `psutil`; `null` if not installed)
+- **`average_cpu_percent`** — average CPU usage sampled at stage boundaries (requires `psutil`; `null` if not installed)
+- **`input_files`, `pdf_files`, `txt_files`** — input file counts
+- **`chunks_created`, `accepted_entries`, `rejected_chunks`, `validation_errors`, `ingestion_warnings`** — pipeline output counts
+- **`stage_timings`** — per-stage wall-clock seconds for ingestion, prefilter, extraction, validation, deduplication, and reporting
+
+`chunking_seconds` is always `0` because chunking is performed inside `ingest_file` and cannot be separated without refactoring the ingestion layer. Chunking time is included in `ingestion_seconds`.
+
+Performance tracking is enabled by default and adds negligible overhead. It requires `psutil` for memory and CPU metrics. If `psutil` is not installed, timing still works; only `peak_memory_mb` and `average_cpu_percent` are recorded as `null`.
+
+Token and cost tracking are not included in this iteration because the pipeline uses a mock extractor rather than a real LLM API.
 
 ## Running tests
 

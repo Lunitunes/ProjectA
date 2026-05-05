@@ -1,5 +1,7 @@
 """Load .txt and .pdf input files into chunks with source metadata."""
 
+import re
+from collections import Counter
 from pathlib import Path
 
 from .chunker import chunk_text
@@ -8,6 +10,44 @@ try:
     from pypdf import PdfReader
 except ImportError:
     PdfReader = None  # type: ignore
+
+# Matches lines that contain only a page number, e.g. "3", "- 3 -", "– 12 –"
+_PAGE_NUM_PATTERN = re.compile(r'^\s*[-–—]?\s*\d{1,4}\s*[-–—]?\s*$')
+
+
+def _detect_repeated_lines(pages_text: list[str], min_pages: int = 2, max_line_len: int = 120) -> frozenset[str]:
+    """
+    Return lowercased stripped lines that appear on at least min_pages distinct pages.
+    Used to detect repeated headers and footers across PDF pages.
+    """
+    counts: Counter = Counter()
+    for text in pages_text:
+        seen_this_page: set[str] = set()
+        for raw_line in text.splitlines():
+            key = raw_line.strip().lower()
+            if key and key not in seen_this_page:
+                counts[key] += 1
+                seen_this_page.add(key)
+    return frozenset(
+        line for line, n in counts.items()
+        if n >= min_pages and len(line) <= max_line_len
+    )
+
+
+def _clean_page_text(text: str, remove_lines: frozenset[str]) -> str:
+    """Remove repeated header/footer lines and standalone page-number lines from a page."""
+    cleaned = []
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not stripped:
+            cleaned.append(line)
+            continue
+        if stripped.lower() in remove_lines:
+            continue
+        if _PAGE_NUM_PATTERN.match(stripped):
+            continue
+        cleaned.append(line)
+    return '\n'.join(cleaned)
 
 
 def ingest_file(path: Path) -> tuple[list[dict], list[dict], str]:
@@ -70,13 +110,21 @@ def _ingest_pdf(path: Path, source_name: str) -> tuple[list[dict], list[dict], s
         })
         return chunks, warnings, source_name
 
+    # Collect all page texts before chunking so repeated lines can be detected
+    page_texts: list[tuple[int, str]] = []
     for page_num, page in enumerate(reader.pages, start=1):
         try:
-            text = page.extract_text() or ""
+            raw = page.extract_text() or ""
         except Exception:
-            text = ""
+            raw = ""
+        page_texts.append((page_num, raw))
 
-        if not text.strip():
+    # Detect repeated header/footer lines that appear across multiple pages
+    non_empty = [t for _, t in page_texts if t.strip()]
+    repeated_lines = _detect_repeated_lines(non_empty) if len(non_empty) >= 2 else frozenset()
+
+    for page_num, raw_text in page_texts:
+        if not raw_text.strip():
             warnings.append({
                 "source_document": source_name,
                 "page": str(page_num),
@@ -84,7 +132,17 @@ def _ingest_pdf(path: Path, source_name: str) -> tuple[list[dict], list[dict], s
             })
             continue
 
-        for local_i, c in enumerate(chunk_text(text, pdf_mode=True)):
+        cleaned = _clean_page_text(raw_text, repeated_lines)
+
+        if not cleaned.strip():
+            warnings.append({
+                "source_document": source_name,
+                "page": str(page_num),
+                "warning": "No extractable text found on page after cleaning",
+            })
+            continue
+
+        for local_i, c in enumerate(chunk_text(cleaned, pdf_mode=True)):
             chunks.append({
                 **c,
                 "chunk_id": f"{source_name}:p{page_num}:c{local_i:04d}",

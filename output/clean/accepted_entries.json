@@ -126,9 +126,13 @@
     "location": "not documented in source",
     "knowledge_type": "Traditional environmental observations",
     "category": "Flood Response",
-    "context_of_use": "not_applicable",
-    "action_taken": "not_applicable",
-    "exceptions": "not_applicable",
+    "context_of_use": "When observing environmental or seasonal conditions",
+    "action_taken": [
+      "Apply knowledge to farming or land-use decision"
+    ],
+    "exceptions": [
+      "May vary by specific location or year"
+    ],
     "confidence_level": "High — consistent with traditional practice reported across generations",
     "cultural_notes": "Cultural transmission not documented in source.",
     "source": {
@@ -151,9 +155,13 @@
     "location": "not documented in source",
     "knowledge_type": "Traditional environmental observations",
     "category": "Seasonal Observation",
-    "context_of_use": "not_applicable",
-    "action_taken": "not_applicable",
-    "exceptions": "not_applicable",
+    "context_of_use": "When observing environmental or seasonal conditions",
+    "action_taken": [
+      "Apply knowledge to farming or land-use decision"
+    ],
+    "exceptions": [
+      "May vary by specific location or year"
+    ],
     "confidence_level": "High — consistent with traditional practice reported across generations",
     "cultural_notes": "Cultural transmission not documented in source.",
     "source": {

@@ -107,3 +107,72 @@ def test_multiple_failed_checks_reported():
     assert passes is False
     assert "other_community" in failed
     assert "methodology_only" in failed
+
+
+# ---------------------------------------------------------------------------
+# Demographic / background-only content
+# ---------------------------------------------------------------------------
+
+def test_rejects_demographic_literacy_rate():
+    text = (
+        "Among the 120 Garo farming households surveyed, the literacy rate "
+        "was 42% and the average household income was below the poverty line."
+    )
+    passes, failed = passes_prefilter(text)
+    assert passes is False
+    assert "no_practical_decision_value" in failed
+
+
+def test_rejects_demographic_household_income():
+    text = (
+        "The study found that Mandi households had a per capita income of "
+        "approximately 8,000 BDT per year, below the national average."
+    )
+    passes, failed = passes_prefilter(text)
+    assert passes is False
+    assert "no_practical_decision_value" in failed
+
+
+def test_rejects_demographic_socioeconomic_status():
+    text = (
+        "The socioeconomic profile of Garo farming communities shows that "
+        "most households fall below the poverty threshold in Netrokona district."
+    )
+    passes, failed = passes_prefilter(text)
+    assert passes is False
+    assert "no_practical_decision_value" in failed
+
+
+# ---------------------------------------------------------------------------
+# Cultural / religious content without climate decision value
+# ---------------------------------------------------------------------------
+
+def test_rejects_wedding_ceremony_content():
+    text = (
+        "The Mandi community celebrates wedding ceremonies in winter months "
+        "according to traditional customs passed down through generations."
+    )
+    passes, failed = passes_prefilter(text)
+    assert passes is False
+    assert "unrelated_cultural_practice" in failed
+
+
+def test_rejects_burial_ritual_content():
+    text = (
+        "Garo burial rituals involve specific rites and community gatherings "
+        "that have been preserved across multiple generations of the community."
+    )
+    passes, failed = passes_prefilter(text)
+    assert passes is False
+    assert "unrelated_cultural_practice" in failed
+
+
+def test_accepts_climate_knowledge_with_cultural_context():
+    # Cultural framing should not suppress genuine climate knowledge
+    text = (
+        "Mandi elders traditionally observe the flowering of the simul tree "
+        "to predict the onset of the monsoon season for planting decisions."
+    )
+    passes, failed = passes_prefilter(text)
+    assert passes is True
+    assert failed == []

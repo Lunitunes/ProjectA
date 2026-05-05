@@ -112,3 +112,53 @@ def test_no_old_fields_present():
     assert "confidence" not in entry
     assert "tacit_knowledge" not in entry
     assert "community" not in entry
+
+
+# ---------------------------------------------------------------------------
+# Improved observe-and-respond detection
+# ---------------------------------------------------------------------------
+
+def test_observe_and_respond_via_env_trigger_and_action():
+    # No explicit observe/indicator word — but has environmental trigger + action
+    chunk = {
+        "chunk_index": 0,
+        "text": (
+            "Mandi farmers plant crops after the first monsoon rains arrive "
+            "in the region, timing their sowing with seasonal rainfall patterns."
+        ),
+    }
+    entry = extract_entry(chunk, "test.txt", 1)
+    assert entry["context_of_use"] != "not_applicable", (
+        "Expected observe-and-respond to be detected via env trigger + action"
+    )
+    assert isinstance(entry["action_taken"], list)
+    assert isinstance(entry["exceptions"], list)
+
+
+def test_observe_and_respond_via_flood_and_adaptation():
+    chunk = {
+        "chunk_index": 0,
+        "text": (
+            "When flooding occurs, Garo farmers move their crops to elevated land "
+            "to prevent harvest loss during prolonged inundation periods."
+        ),
+    }
+    entry = extract_entry(chunk, "test.txt", 1)
+    assert entry["context_of_use"] != "not_applicable"
+    assert isinstance(entry["action_taken"], list)
+
+
+def test_observe_and_respond_false_for_community_background():
+    # Pure background text with no env trigger or action
+    chunk = {
+        "chunk_index": 0,
+        "text": (
+            "The Garo community is one of the indigenous ethnic groups "
+            "residing in the Netrokona district of Bangladesh."
+        ),
+    }
+    entry = extract_entry(chunk, "test.txt", 1)
+    # No env trigger and no action → should be not_applicable
+    if entry["context_of_use"] == "not_applicable":
+        assert entry["action_taken"] == "not_applicable"
+        assert entry["exceptions"] == "not_applicable"

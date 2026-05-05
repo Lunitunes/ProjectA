@@ -1,4 +1,4 @@
-from src.chunker import chunk_text, MIN_CHUNK_LEN, normalize_pdf_text
+from src.chunker import chunk_text, MIN_CHUNK_LEN, MAX_CHUNK_LEN, normalize_pdf_text
 
 
 def test_splits_on_double_newline():
@@ -131,3 +131,48 @@ def test_normalize_pdf_text_preserves_double_newlines_as_separator():
     raw = "paragraph one\n\nparagraph two"
     result = normalize_pdf_text(raw)
     assert "\n\n" in result
+
+
+def test_normalize_pdf_text_creates_paragraph_break_at_sentence_boundary():
+    # Single newline after sentence-ending period + capital start → paragraph break
+    text = "Mandi farmers observe rainfall patterns.\nGaro elders adapt farming practices."
+    result = normalize_pdf_text(text)
+    assert "\n\n" in result
+
+
+def test_normalize_pdf_text_does_not_break_mid_sentence():
+    # Single newline NOT after sentence-ending punctuation → collapsed to space
+    text = "Mandi farmers observe rainfall\npatterns before planting begins."
+    result = normalize_pdf_text(text)
+    assert "\n\n" not in result
+    assert "\n" not in result
+
+
+# ---------------------------------------------------------------------------
+# Long chunk splitting
+# ---------------------------------------------------------------------------
+
+def test_long_pdf_chunk_is_split():
+    # 18 sentences × ~76 chars ≈ 1370 chars — well over MAX_CHUNK_LEN
+    sentence = "Mandi farmers observe soil colour before planting crops in seasonal rainfall. "
+    long_para = (sentence * 18).rstrip()
+    assert len(long_para) > MAX_CHUNK_LEN, "Test input must exceed MAX_CHUNK_LEN"
+    chunks = chunk_text(long_para, pdf_mode=True)
+    assert len(chunks) > 1, f"Expected multiple chunks for long text, got {len(chunks)}"
+
+
+def test_long_chunk_parts_are_within_size_limit():
+    sentence = "Mandi farmers observe soil colour before planting crops in seasonal rainfall. "
+    long_para = (sentence * 18).rstrip()
+    chunks = chunk_text(long_para, pdf_mode=True)
+    for c in chunks:
+        # Allow one sentence overshoot on the boundary
+        assert c["char_count"] <= MAX_CHUNK_LEN + len(sentence), \
+            f"Chunk too large: {c['char_count']} chars"
+
+
+def test_short_chunk_is_not_split():
+    text = "Mandi farmers read soil colour and earthworm presence before selecting a field."
+    chunks = chunk_text(text)
+    assert len(chunks) == 1
+    assert chunks[0]["char_count"] <= MAX_CHUNK_LEN

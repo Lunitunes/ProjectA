@@ -12,6 +12,7 @@ from .prefilter import passes_prefilter
 from .extractor import extract_entry
 from .validator import validate_entry
 from .duplicate import find_duplicates
+from .tracker import PerformanceTracker
 
 _RAW_TEXT_LIMIT = 500
 
@@ -25,7 +26,12 @@ def run_pipeline(input_path: str, output_dir: str = "output") -> dict:
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=True)
 
+    tracker = PerformanceTracker(str(input_path), str(out))
+
+    tracker.start("ingestion")
     chunks, ingestion_warnings, source_name = ingest_file(src)
+    tracker.stop("ingestion")
+    # Note: chunking is performed inside ingest_file; chunking_seconds is recorded as 0.
 
     _write_json(out / "chunks_debug.json", [_debug_record(c) for c in chunks])
 
@@ -35,13 +41,21 @@ def run_pipeline(input_path: str, output_dir: str = "output") -> dict:
     entry_counter = 1
 
     for chunk in chunks:
+        tracker.start("prefilter")
         passes, failed_checks = passes_prefilter(chunk["text"])
+        tracker.stop("prefilter")
+
         if not passes:
             rejected.append(_rejected_chunk(chunk, source_name, failed_checks))
             continue
 
+        tracker.start("extraction")
         entry = extract_entry(chunk, source_name, entry_counter)
+        tracker.stop("extraction")
+
+        tracker.start("validation")
         errors = validate_entry(entry)
+        tracker.stop("validation")
 
         if errors:
             validation_errors.extend(errors)
@@ -53,8 +67,11 @@ def run_pipeline(input_path: str, output_dir: str = "output") -> dict:
             accepted.append(entry)
             entry_counter += 1
 
+    tracker.start("deduplication")
     duplicates = find_duplicates(accepted)
+    tracker.stop("deduplication")
 
+    tracker.start("reporting")
     _write_json(out / "accepted_entries.json",     accepted)
     _write_json(out / "rejected_chunks.json",      rejected)
     _write_json(out / "validation_errors.json",    validation_errors)
@@ -64,6 +81,20 @@ def run_pipeline(input_path: str, output_dir: str = "output") -> dict:
         _build_report(source_name, chunks, accepted, rejected, validation_errors, duplicates, ingestion_warnings),
         encoding="utf-8",
     )
+    tracker.stop("reporting")
+
+    suffix = src.suffix.lower()
+    perf = tracker.to_dict(
+        input_files=1,
+        pdf_files=1 if suffix == ".pdf" else 0,
+        txt_files=1 if suffix == ".txt" else 0,
+        chunks_created=len(chunks),
+        accepted_entries=len(accepted),
+        rejected_chunks=len(rejected),
+        validation_errors=len(validation_errors),
+        ingestion_warnings=len(ingestion_warnings),
+    )
+    _write_json(out / "performance_report.json", perf)
 
     return {
         "total_chunks":        len(chunks),
@@ -126,13 +157,14 @@ def _reason_from_checks(checks: list[str]) -> str:
         "generic_bangladesh_content":           "Generic Bangladesh content",
         "too_vague":                            "Too vague to stand alone",
         "no_practical_decision_value":          "No practical decision value",
+        "unrelated_cultural_practice":          "Unrelated cultural or religious practice",
         "empty_or_unreadable_text":             "Empty or unreadable text",
         "schema_validation_error":              "Schema validation error",
     }
     return "; ".join(labels.get(c, c) for c in checks)
 
 
-def _write_json(path: Path, data: list) -> None:
+def _write_json(path: Path, data) -> None:
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
 
 

@@ -22,9 +22,11 @@ DOMAIN_KEYWORDS = {
 
 # pattern → failed_check label
 _REJECT_PATTERNS: list[tuple[str, str]] = [
+    # Other communities
     ("chakma",                   "other_community"),
     ("hajong",                   "other_community"),
     ("fisherfolk",               "other_community"),
+    # Methodology
     ("questionnaire",            "methodology_only"),
     ("statistical analysis",     "methodology_only"),
     ("p-value",                  "methodology_only"),
@@ -34,12 +36,28 @@ _REJECT_PATTERNS: list[tuple[str, str]] = [
     ("sample size",              "methodology_only"),
     ("survey method",            "methodology_only"),
     ("methodology section",      "methodology_only"),
+    # Literature / academic framework
     ("literature review",        "literature_review_only"),
     ("theoretical framework",    "literature_review_only"),
+    # Political / land rights
     ("land rights",              "political_without_climate_knowledge"),
     ("land tenure",              "political_without_climate_knowledge"),
     ("political representation", "political_without_climate_knowledge"),
     ("human rights",             "political_without_climate_knowledge"),
+    # Demographic / background statistics
+    ("literacy rate",            "no_practical_decision_value"),
+    ("household income",         "no_practical_decision_value"),
+    ("per capita",               "no_practical_decision_value"),
+    ("below poverty",            "no_practical_decision_value"),
+    ("household size",           "no_practical_decision_value"),
+    ("socioeconomic",            "no_practical_decision_value"),
+    ("years of schooling",       "no_practical_decision_value"),
+    ("educational level",        "no_practical_decision_value"),
+    # Cultural / religious with no climate or agricultural decision value
+    ("wedding cerem",            "unrelated_cultural_practice"),  # covers ceremony/ceremonies
+    ("marriage cerem",           "unrelated_cultural_practice"),
+    ("funeral rite",             "unrelated_cultural_practice"),
+    ("burial ritual",            "unrelated_cultural_practice"),
 ]
 
 

@@ -2,8 +2,8 @@
 Mock LLM extractor.
 
 In mock mode, assigns structured fields via keyword heuristics rather than
-calling a real language model. Swap extract_entry() for a real LLM call in
-iteration 3.
+calling a real language model. Swap extract_entry() for a real LLM call in 
+a later LLM-integration iteration.
 """
 
 import re
@@ -43,9 +43,23 @@ _TYPE_SIGNALS: list[tuple[str, list[str]]] = [
     ("Local indicators of climate variability", ["indicator", "signal", "sign", "notice", "observe change"]),
 ]
 
+# Explicit observe/indicator signals
 _OBSERVE_SIGNALS = [
     "observe", "observ", "noticed", "respond", "when they see", "when it",
     "indicator", "sign", "signal",
+]
+
+# Environmental condition signals — a chunk mentioning one of these has a natural trigger
+_ENV_TRIGGER_SIGNALS = [
+    "rainfall", "rain", "flood", "drought", "soil", "season", "monsoon",
+    "weather", "temperature", "moisture", "river level", "cloud", "wind",
+]
+
+# Action signals — indicates a practical farming/land-use response
+_ACTION_SIGNALS = [
+    "plant", "sow", "harvest", "cultivat", "adapt", "prepare",
+    "store seed", "store crop", "move crop", "shift crop",
+    "apply", "decide", "choose", "select field", "practice",
 ]
 
 _KEYWORD_POOL = [
@@ -78,8 +92,17 @@ def _confidence_level(text: str) -> str:
 
 
 def _observe_and_respond(text: str) -> bool:
+    """
+    Return True if the text describes an observe-and-respond pattern.
+    Detects explicit observe signals, or the combination of an environmental
+    trigger with a practical farming/land-use action.
+    """
     lower = text.lower()
-    return any(k in lower for k in _OBSERVE_SIGNALS)
+    if any(k in lower for k in _OBSERVE_SIGNALS):
+        return True
+    has_trigger = any(k in lower for k in _ENV_TRIGGER_SIGNALS)
+    has_action  = any(k in lower for k in _ACTION_SIGNALS)
+    return has_trigger and has_action
 
 
 def _extract_keywords(text: str) -> list[str]:
