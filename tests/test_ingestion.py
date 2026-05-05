@@ -174,3 +174,71 @@ def test_schema_validation_passes_for_pdf_entry():
     entry = extract_entry(chunk, "source.pdf", 1)
     errors = validate_entry(entry)
     assert errors == [], f"Unexpected validation errors: {errors}"
+
+
+# ---------------------------------------------------------------------------
+# New: chunk_id and source_document
+# ---------------------------------------------------------------------------
+
+def test_txt_chunks_have_chunk_id(tmp_path):
+    f = tmp_path / "sample.txt"
+    f.write_text("Mandi community plants seeds after monsoon rains each year.", encoding="utf-8")
+    chunks, _, _ = ingest_file(f)
+    assert all("chunk_id" in c for c in chunks)
+
+
+def test_txt_chunk_id_contains_filename(tmp_path):
+    f = tmp_path / "knowledge.txt"
+    f.write_text("Garo farmers adapt to seasonal flooding by moving crops to higher land.", encoding="utf-8")
+    chunks, _, _ = ingest_file(f)
+    assert all("knowledge.txt" in c["chunk_id"] for c in chunks)
+
+
+def test_txt_chunk_id_has_pna_page_marker(tmp_path):
+    f = tmp_path / "sample.txt"
+    f.write_text("Mandi farmers observe soil moisture before sowing crops each season.", encoding="utf-8")
+    chunks, _, _ = ingest_file(f)
+    assert all(":pNA:" in c["chunk_id"] for c in chunks)
+
+
+def test_pdf_chunk_id_contains_page_number(tmp_path):
+    pdf = tmp_path / "doc.pdf"
+    pdf.write_bytes(b"%PDF-1.4")
+    reader = _mock_reader([
+        "Garo farmers observe flooding signs before moving crops to elevated land.",
+        "Mandi elders predict rainfall by watching bird behaviour at dawn every year.",
+    ])
+    with patch("src.ingestion.PdfReader", return_value=reader):
+        chunks, _, _ = ingest_file(pdf)
+    page1_chunks = [c for c in chunks if c["page"] == "1"]
+    page2_chunks = [c for c in chunks if c["page"] == "2"]
+    assert all(":p1:" in c["chunk_id"] for c in page1_chunks)
+    assert all(":p2:" in c["chunk_id"] for c in page2_chunks)
+
+
+def test_chunks_have_source_document(tmp_path):
+    f = tmp_path / "sample.txt"
+    f.write_text("Mandi farmers observe soil colour before planting crops each season.", encoding="utf-8")
+    chunks, _, _ = ingest_file(f)
+    assert all(c["source_document"] == "sample.txt" for c in chunks)
+
+
+def test_pdf_chunks_have_source_document(tmp_path):
+    pdf = tmp_path / "report.pdf"
+    pdf.write_bytes(b"%PDF-1.4")
+    reader = _mock_reader(["Garo community plants crops after seasonal flooding recedes each year."])
+    with patch("src.ingestion.PdfReader", return_value=reader):
+        chunks, _, _ = ingest_file(pdf)
+    assert all(c["source_document"] == "report.pdf" for c in chunks)
+
+
+def test_chunk_ids_are_unique_within_document(tmp_path):
+    f = tmp_path / "sample.txt"
+    f.write_text(
+        "Mandi farmers plant seeds after monsoon rains each year in the region.\n\n"
+        "Garo elders observe seasonal flooding and adapt their crop timing accordingly.",
+        encoding="utf-8",
+    )
+    chunks, _, _ = ingest_file(f)
+    ids = [c["chunk_id"] for c in chunks]
+    assert len(ids) == len(set(ids))

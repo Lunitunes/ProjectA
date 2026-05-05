@@ -63,11 +63,12 @@ All outputs are written to `output/` (or the directory you specify):
 | File | Contents |
 |------|----------|
 | `accepted_entries.json` | Validated knowledge entries |
-| `rejected_chunks.json` | Chunks that failed prefilter or validation |
+| `rejected_chunks.json` | Chunks that failed prefilter or validation, with raw text for auditing |
 | `validation_errors.json` | Schema errors for any invalid entries |
 | `duplicate_candidates.json` | Entry pairs with Jaccard similarity ≥ 0.7 |
 | `extraction_report.md` | Human-readable summary |
 | `ingestion_warnings.json` | Warnings for empty pages, unreadable PDFs, or unsupported file types |
+| `chunks_debug.json` | All chunks before filtering — for inspecting chunk quality |
 
 ## Running tests
 
@@ -81,7 +82,7 @@ pytest
 run.py                              CLI entry point (.txt and .pdf accepted)
 src/
   ingestion.py                      Load .txt or .pdf files into chunks with page metadata
-  chunker.py                        Split text on double newlines
+  chunker.py                        Split text into paragraph chunks; PDF mode normalises line breaks
   prefilter.py                      Rule-based filter (community + domain keywords)
   extractor.py                      Mock LLM — assigns structured fields via heuristics
   validator.py                      Schema validation against allowed types/categories
@@ -94,23 +95,62 @@ data/
   sample_edge_cases_input.txt       Difficult and borderline cases
 ```
 
+## How chunking works
+
+Text is split on double newlines (`\n\n`) into paragraph-level chunks. Chunks shorter than 30 characters are discarded.
+
+For PDF-derived text, single newlines (visual line breaks from the PDF layout) are first collapsed into spaces so that broken lines within a paragraph are joined before splitting. This reduces fragmented chunks from PDF extraction.
+
+Each chunk records a `chunk_type` of `paragraph` or `heading`. Standalone headings (short single-line text without sentence-ending punctuation) are labelled as `heading`. They pass through the pipeline but are typically rejected by the prefilter for lacking enough substance.
+
+Chunking is not perfect. PDF layout artefacts, column text, footnotes, and tables may produce noisy or oddly split chunks. The debug file (see below) is the right tool for inspecting chunk quality.
+
+Scanned or image-only PDFs are not supported. Text cannot be extracted from image pages; those pages are recorded as warnings in `ingestion_warnings.json`.
+
+## chunks_debug.json
+
+Before any filtering or extraction, the pipeline writes `chunks_debug.json` to the output directory. This file records every chunk produced by ingestion, including chunks that are later rejected.
+
+Each entry includes:
+
+```json
+{
+  "chunk_id": "document.pdf:p3:c0004",
+  "source_document": "document.pdf",
+  "page": "3",
+  "file_type": "pdf",
+  "chunk_type": "paragraph",
+  "raw_text": "...",
+  "char_count": 312
+}
+```
+
+Use this file to check whether problems come from PDF extraction, chunking, the prefilter, or extraction. For `.txt` files, `page` is recorded as `"page not available"`.
+
 ## Mock LLM mode
 
-`extractor.py` simulates LLM extraction using keyword heuristics. It assigns `knowledge_type`, `category`, `confidence_level`, and the observe-and-respond fields without calling an external API. Replace `extract_entry()` with a real LLM call in a later LLM-integration iteration after PDF ingestion is working.
+`extractor.py` simulates LLM extraction using keyword heuristics. It assigns `knowledge_type`, `category`, `confidence_level`, and the observe-and-respond fields without calling an external API. Replace `extract_entry()` with a real LLM call in a later iteration.
 
 ## Rejected chunk schema
+
+Rejected chunks are written to `rejected_chunks.json`. Each entry includes the raw text so the rejection decision can be verified.
 
 ```json
 {
   "status": "rejected",
   "reason": "Methodology-only content",
   "failed_checks": ["methodology_only"],
-  "chunk_id": "chunk_0003",
-  "source_document": "document.txt"
+  "chunk_id": "document.txt:pNA:c0003",
+  "source_document": "document.txt",
+  "page": "page not available",
+  "file_type": "txt",
+  "raw_text": "The questionnaire was distributed to 120 respondents..."
 }
 ```
 
-Failed check labels: `not_mandi_specific`, `not_climate_related`, `methodology_only`, `literature_review_only`, `other_community`, `political_without_climate_knowledge`, `too_vague`, `no_practical_decision_value`.
+For very long chunks, `raw_text` is replaced with `raw_text_preview` (truncated to 500 characters) and a `raw_text_truncated: true` flag.
+
+Failed check labels: `not_mandi_specific`, `not_climate_related`, `methodology_only`, `literature_review_only`, `other_community`, `political_without_climate_knowledge`, `too_vague`, `no_practical_decision_value`, `empty_or_unreadable_text`.
 
 ## Accepted entry schema
 

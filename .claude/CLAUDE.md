@@ -2,7 +2,7 @@
 
 This project builds a data extraction pipeline for Mandi/Garo climate-related Indigenous knowledge.
 
-Always follow the extraction rules in `docs/extraction-criteria.md`, but do not re-read that file unless:
+Always follow the extraction rules in `.claude/docs/extraction-criteria.md`, but do not re-read that file unless:
 - the task explicitly asks you to update extraction rules
 - validation logic depends on the full criteria
 - you are unsure about an extraction rule
@@ -53,13 +53,49 @@ Reject:
 - other communities
 - generic Bangladesh content
 - methodology-only content
+- literature-review-only content
 - academic frameworks
 - political/land-rights content without climate knowledge
 - generic statistics
 - unrelated cultural or religious practices
+- vague background facts with no practical decision value
+
+## Traceability Rules
+
+Every accepted entry must preserve source traceability.
+
+Every rejected chunk must also preserve enough evidence for review.
+
+Rejected chunks should include:
+- rejection status
+- reason
+- failed checks
+- chunk id
+- source document
+- page if available
+- raw text or raw text preview
+
+Do not silently discard uncertain chunks.
+
+Do not hide the text that caused a rejection unless it is genuinely empty or unreadable.
+
+## Chunking Rules
+
+Chunking should preserve context without creating oversized chunks.
+
+For PDF-derived text:
+- preserve page numbers
+- avoid tiny useless fragments where practical
+- avoid treating standalone headings as meaningful knowledge chunks
+- avoid merging unrelated sections where practical
+- record enough metadata to debug chunk quality
+
+Chunking does not need to be perfect, but it must be inspectable.
 
 ## Scope Boundary
 
-Do not build chatbot, embeddings, database, frontend, or fine-tuning yet.
+Do not build chatbot, embeddings, database, frontend, real LLM integration, OCR, or fine-tuning unless the current task explicitly asks for it.
 
-Focus on the extraction pipeline foundation.
+Focus on the current iteration only.
+
+Do not add detailed future iteration plans unless explicitly asked.

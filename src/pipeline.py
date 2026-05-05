@@ -13,6 +13,8 @@ from .extractor import extract_entry
 from .validator import validate_entry
 from .duplicate import find_duplicates
 
+_RAW_TEXT_LIMIT = 500
+
 
 def run_pipeline(input_path: str, output_dir: str = "output") -> dict:
     """
@@ -24,6 +26,8 @@ def run_pipeline(input_path: str, output_dir: str = "output") -> dict:
     out.mkdir(parents=True, exist_ok=True)
 
     chunks, ingestion_warnings, source_name = ingest_file(src)
+
+    _write_json(out / "chunks_debug.json", [_debug_record(c) for c in chunks])
 
     accepted: list[dict] = []
     rejected: list[dict] = []
@@ -71,6 +75,18 @@ def run_pipeline(input_path: str, output_dir: str = "output") -> dict:
     }
 
 
+def _debug_record(chunk: dict) -> dict:
+    return {
+        "chunk_id":        chunk.get("chunk_id", f"chunk_{chunk['chunk_index']:04d}"),
+        "source_document": chunk.get("source_document", ""),
+        "page":            chunk.get("page", "page not available"),
+        "file_type":       chunk.get("file_type", "unknown"),
+        "chunk_type":      chunk.get("chunk_type", "paragraph"),
+        "raw_text":        chunk["text"],
+        "char_count":      chunk.get("char_count", len(chunk["text"])),
+    }
+
+
 def _rejected_chunk(
     chunk: dict,
     source_name: str,
@@ -78,14 +94,25 @@ def _rejected_chunk(
     reason: str = "",
 ) -> dict:
     derived_reason = reason or _reason_from_checks(failed_checks)
-    return {
+    text = chunk.get("text", "")
+
+    rec: dict = {
         "status":          "rejected",
         "reason":          derived_reason,
         "failed_checks":   failed_checks,
-        "chunk_id":        f"chunk_{chunk['chunk_index']:04d}",
+        "chunk_id":        chunk.get("chunk_id", f"chunk_{chunk['chunk_index']:04d}"),
         "source_document": source_name,
         "page":            chunk.get("page", "page not available"),
+        "file_type":       chunk.get("file_type", "unknown"),
     }
+
+    if len(text) <= _RAW_TEXT_LIMIT:
+        rec["raw_text"] = text
+    else:
+        rec["raw_text_preview"] = text[:_RAW_TEXT_LIMIT]
+        rec["raw_text_truncated"] = True
+
+    return rec
 
 
 def _reason_from_checks(checks: list[str]) -> str:
@@ -99,6 +126,7 @@ def _reason_from_checks(checks: list[str]) -> str:
         "generic_bangladesh_content":           "Generic Bangladesh content",
         "too_vague":                            "Too vague to stand alone",
         "no_practical_decision_value":          "No practical decision value",
+        "empty_or_unreadable_text":             "Empty or unreadable text",
         "schema_validation_error":              "Schema validation error",
     }
     return "; ".join(labels.get(c, c) for c in checks)

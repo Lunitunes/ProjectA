@@ -14,7 +14,7 @@ def ingest_file(path: Path) -> tuple[list[dict], list[dict], str]:
     """
     Returns (chunks, warnings, source_name).
 
-    Each chunk: {chunk_index, text, page, file_type}
+    Each chunk: {chunk_id, chunk_index, text, char_count, chunk_type, source_document, page, file_type}
     Each warning: {source_document, page, warning}
     """
     source_name = path.name
@@ -34,9 +34,16 @@ def ingest_file(path: Path) -> tuple[list[dict], list[dict], str]:
 
 def _ingest_txt(path: Path, source_name: str) -> tuple[list[dict], list[dict], str]:
     text = path.read_text(encoding="utf-8")
+    raw_chunks = chunk_text(text)
     chunks = [
-        {**c, "page": "page not available", "file_type": "txt"}
-        for c in chunk_text(text)
+        {
+            **c,
+            "chunk_id": f"{source_name}:pNA:c{i:04d}",
+            "source_document": source_name,
+            "page": "page not available",
+            "file_type": "txt",
+        }
+        for i, c in enumerate(raw_chunks)
     ]
     return chunks, [], source_name
 
@@ -77,7 +84,13 @@ def _ingest_pdf(path: Path, source_name: str) -> tuple[list[dict], list[dict], s
             })
             continue
 
-        for c in chunk_text(text):
-            chunks.append({**c, "page": str(page_num), "file_type": "pdf"})
+        for local_i, c in enumerate(chunk_text(text, pdf_mode=True)):
+            chunks.append({
+                **c,
+                "chunk_id": f"{source_name}:p{page_num}:c{local_i:04d}",
+                "source_document": source_name,
+                "page": str(page_num),
+                "file_type": "pdf",
+            })
 
     return chunks, warnings, source_name

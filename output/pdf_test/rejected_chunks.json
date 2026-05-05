@@ -5,9 +5,12 @@
     "failed_checks": [
       "methodology_only"
     ],
-    "chunk_id": "chunk_0000",
+    "chunk_id": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf:p1:c0000",
     "source_document": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf",
-    "page": "1"
+    "page": "1",
+    "file_type": "pdf",
+    "raw_text_preview": "J. Agrofor. Environ. Vol 1 - Issue 1, 2017 Traditional farming system of Garo tribe in Netrokona district of Bangladesh M. S. Uddin1 , R. Ahmed1, M. F. K. Khan1, M. A. S. A. Khan1, and M. S. Rahman2 1Department of Forestry, Shahjalal University of Science and Technology, Sylhet -3114, Bangladesh, 2Department of Agroforestry, Hajee Mohammad Danesh Science and Technology University, Dinajpur -5200, Bangladesh. Abstract: This article explores the indigenous knowledge of traditional farming system o",
+    "raw_text_truncated": true
   },
   {
     "status": "rejected",
@@ -15,9 +18,12 @@
     "failed_checks": [
       "methodology_only"
     ],
-    "chunk_id": "chunk_0000",
+    "chunk_id": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf:p2:c0000",
     "source_document": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf",
-    "page": "2"
+    "page": "2",
+    "file_type": "pdf",
+    "raw_text_preview": "J. Agrofor. Environ. Vol 1 - Issue 1, 2017 indigenous knowledge is the local knowledge unique to a society, community or culture. Garos have th eir own traditional knowledge to manage natural resources for their livelihoods. The main livelihood activities of Garos are agricultural practices in the plain land, homestead and in the forestland. They follow plough cultivation in plain land for transpl anting rice. But they managed their homesteads and forest land as agroforestry system namely agrosi",
+    "raw_text_truncated": true
   },
   {
     "status": "rejected",
@@ -25,8 +31,11 @@
     "failed_checks": [
       "not_mandi_specific"
     ],
-    "chunk_id": "chunk_0000",
+    "chunk_id": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf:p9:c0000",
     "source_document": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf",
-    "page": "9"
+    "page": "9",
+    "file_type": "pdf",
+    "raw_text_preview": "J. Agrofor. Environ. Vol 1 - Issue 1, 2017 Wisdom: Indigenous Knowledge and Practices in Bangladesh . N.A. Khan (ed), BARCIK, Dhaka, 2000, pp15-21. Oviedo, G. and Maffi, K. 2000. Towand a Biocultural Approach to Conserving the Deversity of life in the World’s Eco - regions. Indigenous and traditional peoples of the world and Ecoregion conservation. PP. 4 -32.WWF, Gland, Switzerland. Rashid H.E. 1991. Geograpry of Bangladesh. Un iversity Press Limited. Dhak-1000.FAO, 1988; Land Resources Appraisa",
+    "raw_text_truncated": true
   }
 ]
