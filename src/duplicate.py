@@ -14,15 +14,20 @@ def find_duplicates(entries: list[dict], threshold: float = 0.7) -> list[dict]:
     Compare every pair of accepted entries.
     Return pairs whose Jaccard content similarity >= threshold.
     """
-    candidates = []
-    for i in range(len(entries)):
-        for j in range(i + 1, len(entries)):
-            score = _jaccard(entries[i]["standardized_statement"], entries[j]["standardized_statement"])
-            if score >= threshold:
-                candidates.append({
-                    "entry_id_a":       entries[i]["id"],
-                    "entry_id_b":       entries[j]["id"],
-                    "similarity_score": round(score, 4),
+    duplicate_candidates = []
+    for first_index in range(len(entries)):
+        first_entry = entries[first_index]
+        for second_index in range(first_index + 1, len(entries)):
+            second_entry = entries[second_index]
+            similarity_score = _jaccard(
+                first_entry["standardized_statement"],
+                second_entry["standardized_statement"],
+            )
+            if similarity_score >= threshold:
+                duplicate_candidates.append({
+                    "entry_id_a":       first_entry["id"],
+                    "entry_id_b":       second_entry["id"],
+                    "similarity_score": round(similarity_score, 4),
                     "method":           "jaccard",
                 })
-    return candidates
+    return duplicate_candidates

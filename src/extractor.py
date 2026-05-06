@@ -38,9 +38,15 @@ _CATEGORY_SIGNALS: list[tuple[str, list[str]]] = [
 ]
 
 _TYPE_SIGNALS: list[tuple[str, list[str]]] = [
-    ("Seasonal forecasting practices",          ["forecast", "predict", "sign of rain", "early indicator"]),
-    ("Agricultural adaptation strategies",      ["adapt", "shift crop", "new variety", "cope with"]),
-    ("Local indicators of climate variability", ["indicator", "signal", "sign", "notice", "observe change"]),
+    ("Seasonal forecasting practices", [
+        "forecast", "predict", "sign of rain", "early indicator",
+    ]),
+    ("Agricultural adaptation strategies", [
+        "adapt", "shift crop", "new variety", "cope with",
+    ]),
+    ("Local indicators of climate variability", [
+        "indicator", "signal", "sign", "notice", "observe change",
+    ]),
 ]
 
 # Explicit observe/indicator signals
@@ -71,22 +77,22 @@ _KEYWORD_POOL = [
 ]
 
 
-def _pick(text: str, signals: list[tuple[str, list[str]]], default: str) -> str:
-    lower = text.lower()
+def _pick_signal_label(text: str, signals: list[tuple[str, list[str]]], default: str) -> str:
+    normalized_text = text.lower()
     for label, keywords in signals:
-        for k in keywords:
-            if re.search(r'\b' + re.escape(k), lower):
+        for keyword in keywords:
+            if re.search(r'\b' + re.escape(keyword), normalized_text):
                 return label
     return default
 
 
 def _confidence_level(text: str) -> str:
-    lower = text.lower()
+    normalized_text = text.lower()
     high_signals = ["always", "every year", "traditionally", "generations", "consistently"]
-    med_signals  = ["usually", "often", "generally", "tend to", "most years"]
-    if any(k in lower for k in high_signals):
+    medium_signals = ["usually", "often", "generally", "tend to", "most years"]
+    if any(k in normalized_text for k in high_signals):
         return "High — consistent with traditional practice reported across generations"
-    if any(k in lower for k in med_signals):
+    if any(k in normalized_text for k in medium_signals):
         return "Medium — stated as common practice without explicit frequency"
     return "Low — single mention without corroboration"
 
@@ -97,46 +103,59 @@ def _observe_and_respond(text: str) -> bool:
     Detects explicit observe signals, or the combination of an environmental
     trigger with a practical farming/land-use action.
     """
-    lower = text.lower()
-    if any(k in lower for k in _OBSERVE_SIGNALS):
+    normalized_text = text.lower()
+    if any(keyword in normalized_text for keyword in _OBSERVE_SIGNALS):
         return True
-    has_trigger = any(k in lower for k in _ENV_TRIGGER_SIGNALS)
-    has_action  = any(k in lower for k in _ACTION_SIGNALS)
-    return has_trigger and has_action
+    has_environmental_trigger = any(
+        keyword in normalized_text for keyword in _ENV_TRIGGER_SIGNALS
+    )
+    has_practical_response = any(keyword in normalized_text for keyword in _ACTION_SIGNALS)
+    return has_environmental_trigger and has_practical_response
 
 
 def _extract_keywords(text: str) -> list[str]:
-    lower = text.lower()
-    found = [k for k in _KEYWORD_POOL if re.search(r'\b' + re.escape(k), lower)][:6]
-    while len(found) < 4:
-        found.append("indigenous knowledge")
-    return found
+    normalized_text = text.lower()
+    keywords = [
+        keyword for keyword in _KEYWORD_POOL
+        if re.search(r'\b' + re.escape(keyword), normalized_text)
+    ][:6]
+    while len(keywords) < 4:
+        keywords.append("indigenous knowledge")
+    return keywords
 
 
-def entry_id(n: int) -> str:
-    return f"MK-CL-{n:03d}"
+def _entry_id(entry_number: int) -> str:
+    return f"MK-CL-{entry_number:03d}"
 
 
-def extract_entry(chunk: dict, source_file: str, entry_number: int) -> dict:
+def entry_id(entry_number: int) -> str:
+    return _entry_id(entry_number)
+
+
+def extract_entry(chunk: dict, source_document: str, entry_number: int) -> dict:
     """Return a structured knowledge entry dict (mock mode)."""
     text = chunk["text"]
 
-    category       = _pick(text, _CATEGORY_SIGNALS, "Seasonal Observation")
-    knowledge_type = _pick(text, _TYPE_SIGNALS, "Traditional environmental observations")
-    confidence     = _confidence_level(text)
-    keywords       = _extract_keywords(text)
+    category = _pick_signal_label(text, _CATEGORY_SIGNALS, "Seasonal Observation")
+    knowledge_type = _pick_signal_label(
+        text,
+        _TYPE_SIGNALS,
+        "Traditional environmental observations",
+    )
+    confidence = _confidence_level(text)
+    keywords = _extract_keywords(text)
 
     if _observe_and_respond(text):
         context_of_use = "When observing environmental or seasonal conditions"
-        action_taken   = ["Apply knowledge to farming or land-use decision"]
-        exceptions     = ["May vary by specific location or year"]
+        action_taken = ["Apply knowledge to farming or land-use decision"]
+        exceptions = ["May vary by specific location or year"]
     else:
         context_of_use = "not_applicable"
-        action_taken   = "not_applicable"
-        exceptions     = "not_applicable"
+        action_taken = "not_applicable"
+        exceptions = "not_applicable"
 
     return {
-        "id":                    entry_id(entry_number),
+        "id":                    _entry_id(entry_number),
         "raw_text":              text,
         "standardized_statement": text,
         "location":              "not documented in source",
@@ -148,7 +167,7 @@ def extract_entry(chunk: dict, source_file: str, entry_number: int) -> dict:
         "confidence_level":      confidence,
         "cultural_notes":        "Cultural transmission not documented in source.",
         "source": {
-            "citation": source_file,
+            "citation": source_document,
             "page":     chunk.get("page", "page not available"),
             "location": "not documented in source",
         },

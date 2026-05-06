@@ -63,21 +63,21 @@ _REJECT_PATTERNS: list[tuple[str, str]] = [
 
 def passes_prefilter(chunk_text: str) -> tuple[bool, list[str]]:
     """Return (passes, failed_checks). failed_checks is empty when passes=True."""
-    lower = chunk_text.lower()
+    normalized_text = chunk_text.lower()
 
-    failed: set[str] = set()
+    failed_checks: set[str] = set()
     for pattern, check in _REJECT_PATTERNS:
-        if pattern in lower:
-            failed.add(check)
+        if pattern in normalized_text:
+            failed_checks.add(check)
 
-    has_community = any(kw in lower for kw in COMMUNITY_KEYWORDS)
-    has_domain    = any(kw in lower for kw in DOMAIN_KEYWORDS)
+    has_community_reference = any(keyword in normalized_text for keyword in COMMUNITY_KEYWORDS)
+    has_climate_or_farming_signal = any(keyword in normalized_text for keyword in DOMAIN_KEYWORDS)
 
-    if not has_community:
-        failed.add("not_mandi_specific")
-    if has_community and not has_domain:
-        failed.add("not_climate_related")
+    if not has_community_reference:
+        failed_checks.add("not_mandi_specific")
+    if has_community_reference and not has_climate_or_farming_signal:
+        failed_checks.add("not_climate_related")
 
-    if failed:
-        return False, sorted(failed)
+    if failed_checks:
+        return False, sorted(failed_checks)
     return True, []

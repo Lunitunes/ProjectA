@@ -46,11 +46,11 @@ def _split_long_chunk(text: str) -> list[str]:
 
     parts: list[str] = []
     current = ""
-    for sent in sentences:
-        candidate = (current + " " + sent).strip() if current else sent
+    for sentence in sentences:
+        candidate = (current + " " + sentence).strip() if current else sentence
         if current and len(candidate) > MAX_CHUNK_LEN:
             parts.append(current.strip())
-            current = sent
+            current = sentence
         else:
             current = candidate
     if current:
@@ -70,15 +70,15 @@ def chunk_text(text: str, pdf_mode: bool = False) -> list[dict]:
         text = normalize_pdf_text(text)
     raw_paragraphs = text.split("\n\n")
     chunks = []
-    for i, para in enumerate(raw_paragraphs):
-        stripped = para.strip()
-        if len(stripped) < MIN_CHUNK_LEN:
+    for paragraph_index, paragraph in enumerate(raw_paragraphs):
+        paragraph_text = paragraph.strip()
+        if len(paragraph_text) < MIN_CHUNK_LEN:
             continue
-        for sub_text in _split_long_chunk(stripped):
+        for chunk_text_part in _split_long_chunk(paragraph_text):
             chunks.append({
-                "chunk_index": i,
-                "text": sub_text,
-                "char_count": len(sub_text),
-                "chunk_type": "heading" if _is_heading(sub_text) else "paragraph",
+                "chunk_index": paragraph_index,
+                "text": chunk_text_part,
+                "char_count": len(chunk_text_part),
+                "chunk_type": "heading" if _is_heading(chunk_text_part) else "paragraph",
             })
     return chunks

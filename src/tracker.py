@@ -11,7 +11,7 @@ except ImportError:
     _HAS_PSUTIL = False
 
 
-class _StageTimer:
+class _PipelineStageTimer:
     def __init__(self) -> None:
         self._start: float | None = None
         self.elapsed: float = 0.0
@@ -26,11 +26,7 @@ class _StageTimer:
 
 
 class PerformanceTracker:
-    """
-    Wrap pipeline stages with start/stop calls, then call to_dict() for the report.
-    CPU and memory are sampled at each stage boundary. psutil is optional; if missing,
-    peak_memory_mb and average_cpu_percent are recorded as null.
-    """
+    """Track runtime and optional process metrics for one pipeline run."""
 
     _STAGES = (
         "ingestion", "chunking", "prefilter",
@@ -41,31 +37,33 @@ class PerformanceTracker:
         self.run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
         self.input_path = input_path
         self.output_dir = output_dir
-        self._wall_start = time.perf_counter()
+        self._pipeline_started_at = time.perf_counter()
         self._process = _psutil.Process() if _HAS_PSUTIL else None
         self._cpu_samples: list[float] = []
         self._peak_rss: int = 0
-        self._timers: dict[str, _StageTimer] = {s: _StageTimer() for s in self._STAGES}
-        self._sample()
+        self._timers: dict[str, _PipelineStageTimer] = {
+            stage: _PipelineStageTimer() for stage in self._STAGES
+        }
+        self._sample_process_metrics()
 
-    def _sample(self) -> None:
+    def _sample_process_metrics(self) -> None:
         if self._process is None:
             return
         try:
-            rss = self._process.memory_info().rss
-            if rss > self._peak_rss:
-                self._peak_rss = rss
+            resident_memory = self._process.memory_info().rss
+            if resident_memory > self._peak_rss:
+                self._peak_rss = resident_memory
             self._cpu_samples.append(_psutil.cpu_percent(interval=None))
         except Exception:
             pass
 
     def start(self, stage: str) -> None:
-        self._sample()
+        self._sample_process_metrics()
         self._timers[stage].start()
 
     def stop(self, stage: str) -> None:
         self._timers[stage].stop()
-        self._sample()
+        self._sample_process_metrics()
 
     def to_dict(
         self,
@@ -78,13 +76,13 @@ class PerformanceTracker:
         validation_errors: int = 0,
         ingestion_warnings: int = 0,
     ) -> dict:
-        self._sample()
-        total = round(time.perf_counter() - self._wall_start, 4)
+        self._sample_process_metrics()
+        total_runtime = round(time.perf_counter() - self._pipeline_started_at, 4)
 
-        peak_mb: float | None = (
+        peak_memory_mb: float | None = (
             round(self._peak_rss / 1_048_576, 2) if self._peak_rss else None
         )
-        avg_cpu: float | None = (
+        average_cpu_percent: float | None = (
             round(sum(self._cpu_samples) / len(self._cpu_samples), 1)
             if self._cpu_samples else None
         )
@@ -93,9 +91,9 @@ class PerformanceTracker:
             "run_id":                 self.run_id,
             "input_path":             self.input_path,
             "output_path":            self.output_dir,
-            "total_runtime_seconds":  total,
-            "peak_memory_mb":         peak_mb,
-            "average_cpu_percent":    avg_cpu,
+            "total_runtime_seconds":  total_runtime,
+            "peak_memory_mb":         peak_memory_mb,
+            "average_cpu_percent":    average_cpu_percent,
             "input_files":            input_files,
             "pdf_files":              pdf_files,
             "txt_files":              txt_files,
