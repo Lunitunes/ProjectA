@@ -1,3 +1,5 @@
+> Current implementation notes generated after Iteration 6 was completed.
+
 # Iteration 6 — Embedding-Based Relevance Screening
 
 ## Purpose
@@ -17,7 +19,7 @@ Combined structured dataset (data/combined_fixed_dataset.json)
   ↓
 Build embedding records from each dataset entry (raw_text field)
   ↓
-Embed all records → Build FAISS index (output/faiss.index)
+Embed all records -> Build FAISS index (data/indexes/combined_fixed_dataset.faiss)
   ↓
 Incoming chunks from extraction pipeline (data/sample_incoming_chunks.json)
   ↓
@@ -73,8 +75,8 @@ Embeddings are produced by `sentence-transformers/all-MiniLM-L6-v2` with L2 norm
 | `scripts/screen_chunks_by_embedding.py` | Main screening script |
 | `data/combined_fixed_dataset.json` | Combined accepted knowledge records (built from output/*/accepted_entries.json) |
 | `data/sample_incoming_chunks.json` | 10 test chunks for demonstration |
-| `output/faiss.index` | FAISS index built from dataset embeddings (generated on first run) |
-| `output/embedding_records.json` | Flat embedding records with metadata (generated on first run) |
+| `data/indexes/combined_fixed_dataset.faiss` | FAISS index built from dataset embeddings (generated on first run) |
+| `data/indexes/combined_fixed_dataset_records.json` | Flat embedding records with metadata (generated on first run) |
 | `output/relevance_screening_results.json` | Per-chunk results with top matches and relevance labels |
 | `output/relevance_screening_summary.json` | Aggregate counts and settings |
 
@@ -86,8 +88,8 @@ Embeddings are produced by `sentence-transformers/all-MiniLM-L6-v2` with L2 norm
 python scripts/screen_chunks_by_embedding.py \
   --chunks data/sample_incoming_chunks.json \
   --dataset data/combined_fixed_dataset.json \
-  --index output/faiss.index \
-  --records output/embedding_records.json \
+  --index data/indexes/combined_fixed_dataset.faiss \
+  --records data/indexes/combined_fixed_dataset_records.json \
   --top-k 5 \
   --out output/relevance_screening_results.json \
   --summary output/relevance_screening_summary.json

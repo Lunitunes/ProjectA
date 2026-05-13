@@ -11,6 +11,17 @@ Always follow the extraction rules in `.claude/docs/extraction-criteria.md`, but
 
 For normal coding tasks, use the summarized rules below.
 
+## Current Project Shape
+
+- `run.py` is the main extraction CLI and guided runner.
+- Core extraction code lives in `src/`.
+- `scripts/screen_chunks_by_embedding.py` is the non-interactive embedding screening workflow.
+- `scripts/interactive_screen.py` is the guided embedding screening workflow.
+- `data/combined_fixed_dataset.json` is the canonical grounding dataset for screening.
+- `data/indexes/` contains generated FAISS cache files and should not be treated as source truth.
+- `output/` contains generated run artifacts and should not be committed.
+- The extractor is still mock/rule-based unless the current task explicitly asks for real LLM integration.
+
 ## Token Control
 
 Do not read generated output files, real PDFs, previous task files, or large data files unless the current task explicitly requires them.

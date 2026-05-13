@@ -12,24 +12,60 @@ Extracts climate-related Indigenous knowledge entries from plain-text or PDF sou
 pip install -r requirements.txt
 ```
 
-## Usage
+## Extraction Usage
 
-Run on a `.txt` file:
+Guided mode:
 
 ```bash
-python run.py data/sample_clean_input.txt
+python run.py
 ```
+
+This prompts for an input `.txt` or `.pdf`, suggests an output directory, confirms
+the settings, and prints the key output files after the run. By default, outputs
+go to `output/<document-name>-output-<run-number>/`.
 
 Run on a `.pdf` file:
 
 ```bash
-python run.py data/input/document.pdf --output-dir output/pdf/
+python run.py data/input/document.pdf
+```
+
+When `--output-dir` is omitted, the runner creates the next available numbered
+folder for that document, such as `output/document-output-1/`.
+
+Run on a `.txt` file:
+
+```bash
+python run.py path/to/source.txt
 ```
 
 Optional — specify a different output directory:
 
 ```bash
-python run.py data/sample_noisy_academic_input.txt --output-dir results/
+python run.py data/input/document.pdf --output-dir results/document-review
+```
+
+## Embedding relevance screening
+
+Embedding screening is separate from extraction. It compares incoming chunks
+against `data/combined_fixed_dataset.json`, which is the canonical grounding
+dataset. The FAISS index and vector metadata are generated cache files stored
+under `data/indexes/`.
+
+Non-interactive screening:
+
+```bash
+python scripts/screen_chunks_by_embedding.py \
+  --chunks path/to/incoming_chunks.json \
+  --dataset data/combined_fixed_dataset.json \
+  --index data/indexes/combined_fixed_dataset.faiss \
+  --records data/indexes/combined_fixed_dataset_records.json
+```
+
+Interactive screening:
+
+```bash
+python scripts/interactive_screen.py
 ```
 
 ## PDF input
@@ -44,15 +80,16 @@ Place PDF files in `data/input/` (or any path you pass to the CLI).
 
 `.txt` files continue to work as before. Source page is recorded as `"page not available"` for text files.
 
-## Sample Inputs
+## Test Inputs
 
-The sample input files are used to test different parts of the pipeline.
+Use real or test PDFs from `data/input/` for local smoke testing. Files in
+`data/input/` are ignored by Git so private source documents do not get
+committed.
 
-- `sample_clean_input.txt` is only for smoke testing. It uses clear, easy examples to confirm the pipeline can run end-to-end.
-- `sample_noisy_academic_input.txt` is used to test whether the pipeline can reject irrelevant academic content such as methodology, literature review material, generic Bangladesh climate statistics, and content about other communities.
-- `sample_edge_cases_input.txt` is used to test difficult cases such as vague Mandi/Garo background facts, plant taxonomy without decision value, missing source details, and low-confidence entries.
+The unit tests create their own temporary text and mocked PDF inputs, so the
+repo does not need tracked sample extraction documents.
 
-The clean sample should not be treated as proof that the pipeline works on real academic papers. Real source documents are expected to be noisy, indirect, and inconsistent.
+Real source documents are expected to be noisy, indirect, and inconsistent.
 
 A useful pipeline should not only extract valid entries. It should also reject weak, vague, unrelated, or non-Mandi/Garo-specific content and record clear rejection reasons in `rejected_chunks.json`.
 
@@ -70,6 +107,9 @@ All outputs are written to `output/` (or the directory you specify):
 | `ingestion_warnings.json` | Warnings for empty pages, unreadable PDFs, or unsupported file types |
 | `chunks_debug.json` | All chunks before filtering — for inspecting chunk quality |
 | `performance_report.json` | Runtime, memory, CPU, and stage timing metrics for the run |
+
+Generated output files under `output/` are local run artifacts and are ignored by
+Git.
 
 ## Performance tracking
 
@@ -98,7 +138,7 @@ pytest
 ## Architecture
 
 ```
-run.py                              CLI entry point (.txt and .pdf accepted)
+run.py                              CLI entry point and guided extraction runner
 src/
   ingestion.py                      Load .txt or .pdf files into chunks with page metadata
   chunker.py                        Split text into paragraph chunks; PDF mode normalises line breaks
@@ -107,11 +147,13 @@ src/
   validator.py                      Schema validation against allowed types/categories
   duplicate.py                      Jaccard similarity duplicate detection
   pipeline.py                       Orchestrates all stages, writes output files
+scripts/
+  screen_chunks_by_embedding.py     Non-interactive embedding relevance screening
+  interactive_screen.py             Guided embedding relevance screening runner
 data/
+  combined_fixed_dataset.json       Canonical grounding dataset for screening
+  indexes/                          Generated FAISS indexes and vector metadata
   input/                            Place PDF files here
-  sample_clean_input.txt            Smoke-test input (clean, clear examples)
-  sample_noisy_academic_input.txt   Realistic noisy academic text
-  sample_edge_cases_input.txt       Difficult and borderline cases
 ```
 
 ## How chunking works

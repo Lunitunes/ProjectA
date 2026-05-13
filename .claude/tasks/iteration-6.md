@@ -1,3 +1,5 @@
+> Historical task prompt. Current implemented behavior is documented in `docs/iteration-6.md`.
+
 Iteration 6 — Embedding-Based Relevance Screening
 Purpose
 
@@ -204,7 +206,7 @@ scripts/screen_chunks_by_embedding.py
 data/sample_incoming_chunks.json
 output/relevance_screening_results.json
 output/relevance_screening_summary.json
-docs/Iteration 6.md
+docs/iteration-6.md
 
 Use the existing folder structure if different.
 

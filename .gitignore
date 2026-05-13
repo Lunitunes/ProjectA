@@ -5,6 +5,7 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.tmp/
 .coverage
 htmlcov/
 
@@ -19,15 +20,19 @@ ENV/
 .env.*
 !.env.example
 
-# Data inputs and generated outputs
+# Data inputs, generated indexes, and generated outputs
 data/input/*
 data/intermediate/*
 data/output/*
+data/indexes/*
+output/*
 
 # Keep folder structure
 !data/input/.gitkeep
 !data/intermediate/.gitkeep
 !data/output/.gitkeep
+!data/indexes/.gitkeep
+!output/.gitkeep
 
 # Logs
 *.log

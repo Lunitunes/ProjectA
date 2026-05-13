@@ -21,8 +21,8 @@ Usage:
   python scripts/screen_chunks_by_embedding.py \
     --chunks data/sample_incoming_chunks.json \
     --dataset data/combined_fixed_dataset.json \
-    --index output/faiss.index \
-    --records output/embedding_records.json \
+    --index data/indexes/combined_fixed_dataset.faiss \
+    --records data/indexes/combined_fixed_dataset_records.json \
     --top-k 5 \
     --out output/relevance_screening_results.json \
     --summary output/relevance_screening_summary.json
@@ -168,8 +168,14 @@ def get_or_build_index(records, model, index_path, records_path):
     if os.path.exists(index_path) and os.path.exists(records_path):
         print(f"  Loading existing index from: {index_path}")
         index, saved_records = load_index(index_path, records_path)
-        print(f"  Loaded {index.ntotal} vectors from existing index.")
-        return index, saved_records
+        if index.ntotal == len(saved_records) == len(records):
+            print(f"  Loaded {index.ntotal} vectors from existing index.")
+            return index, saved_records
+        print(
+            "  Existing index is stale or inconsistent "
+            f"(index={index.ntotal}, saved_records={len(saved_records)}, "
+            f"dataset_records={len(records)}). Rebuilding..."
+        )
 
     print(f"  Building new index from {len(records)} records...")
     texts = [r["text"] for r in records]
@@ -302,11 +308,11 @@ def parse_args():
         help="Path to combined fixed dataset JSON file.",
     )
     parser.add_argument(
-        "--index", default="output/faiss.index",
+        "--index", default="data/indexes/combined_fixed_dataset.faiss",
         help="Path to FAISS index file (built if missing).",
     )
     parser.add_argument(
-        "--records", default="output/embedding_records.json",
+        "--records", default="data/indexes/combined_fixed_dataset_records.json",
         help="Path to embedding records JSON (built if missing).",
     )
     parser.add_argument(
