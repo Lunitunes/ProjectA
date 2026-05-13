@@ -45,12 +45,30 @@ Optional — specify a different output directory:
 python run.py data/input/document.pdf --output-dir results/document-review
 ```
 
+By default, structurally valid chunks are screened with the transformer/FAISS
+grounding set before mock extraction. Chunks labelled `low` similarity are
+written to `rejected_chunks.json` with `low_embedding_relevance`. Chunks labelled
+`possible` or `high` continue into extraction.
+
+Use a stricter transformer pass:
+
+```bash
+python run.py data/input/document.pdf --embedding-min-relevance high
+```
+
+Skip transformer screening for a fast/debug run:
+
+```bash
+python run.py data/input/document.pdf --no-embedding-filter
+```
+
 ## Embedding relevance screening
 
-Embedding screening is separate from extraction. It compares incoming chunks
-against `data/combined_fixed_dataset.json`, which is the canonical grounding
-dataset. The FAISS index and vector metadata are generated cache files stored
-under `data/indexes/`.
+Embedding screening runs by default during extraction, or separately for
+inspection. It compares incoming chunks against
+`data/combined_fixed_dataset.json`, which is the canonical grounding dataset.
+The FAISS index and vector metadata are generated cache files stored under
+`data/indexes/`.
 
 Non-interactive screening:
 
@@ -91,7 +109,7 @@ repo does not need tracked sample extraction documents.
 
 Real source documents are expected to be noisy, indirect, and inconsistent.
 
-A useful pipeline should not only extract valid entries. It should also reject weak, vague, unrelated, or non-Mandi/Garo-specific content and record clear rejection reasons in `rejected_chunks.json`.
+A useful pipeline should extract candidate entries while cheaply removing obvious non-content sections such as references, bibliography, acknowledgements, author metadata, and unreadable text. Research methodology is not hard-rejected because it can contain useful context such as location, study villages, and attribution. Broader relevance screening is handled separately from this structural prefilter.
 
 ## Output files
 
@@ -106,10 +124,29 @@ All outputs are written to `output/` (or the directory you specify):
 | `extraction_report.md` | Human-readable summary |
 | `ingestion_warnings.json` | Warnings for empty pages, unreadable PDFs, or unsupported file types |
 | `chunks_debug.json` | All chunks before filtering — for inspecting chunk quality |
+| `embedding_screening_results.json` | Transformer/FAISS screening results, omitted only with `--no-embedding-filter` |
+| `embedding_screening_summary.json` | Transformer/FAISS screening counts and settings, omitted only with `--no-embedding-filter` |
 | `performance_report.json` | Runtime, memory, CPU, and stage timing metrics for the run |
 
 Generated output files under `output/` are local run artifacts and are ignored by
 Git.
+
+Each run also writes stage-by-stage debug folders:
+
+| Folder | Purpose |
+|--------|---------|
+| `01_ingestion/` | All chunks created from the source document and ingestion warnings |
+| `02_structural_prefilter/` | Chunks accepted/rejected by the cheap structural filter |
+| `03_embedding_screen/` | Chunks accepted/rejected by transformer/FAISS screening, or a skipped-stage summary |
+| `04_extraction/` | Chunks sent into extraction and the entries produced before validation |
+| `05_validation/` | Valid entries, validation errors, and validation-stage rejects |
+| `06_deduplication/` | Entries checked for duplicate candidates and the duplicate report |
+| `07_reports/` | Final accepted/rejected files, extraction report, and performance report |
+
+Use these folders when debugging quality. For example, if a useful chunk is
+missing from `accepted_entries.json`, check the numbered folders in order to see
+whether it was dropped by structural filtering, embedding screening, validation,
+or only flagged later as a duplicate candidate.
 
 ## Performance tracking
 
@@ -121,7 +158,8 @@ Every pipeline run writes `performance_report.json` to the output directory. The
 - **`average_cpu_percent`** — average CPU usage sampled at stage boundaries (requires `psutil`; `null` if not installed)
 - **`input_files`, `pdf_files`, `txt_files`** — input file counts
 - **`chunks_created`, `accepted_entries`, `rejected_chunks`, `validation_errors`, `ingestion_warnings`** — pipeline output counts
-- **`stage_timings`** — per-stage wall-clock seconds for ingestion, prefilter, extraction, validation, deduplication, and reporting
+- **`embedding_filter_enabled`, `embedding_screened_chunks`, `embedding_rejected_chunks`** — transformer filter status and counts
+- **`stage_timings`** — per-stage wall-clock seconds for ingestion, prefilter, optional embedding screening, extraction, validation, deduplication, and reporting
 
 `chunking_seconds` is always `0` because chunking is performed inside `ingest_file` and cannot be separated without refactoring the ingestion layer. Chunking time is included in `ingestion_seconds`.
 
@@ -142,7 +180,8 @@ run.py                              CLI entry point and guided extraction runner
 src/
   ingestion.py                      Load .txt or .pdf files into chunks with page metadata
   chunker.py                        Split text into paragraph chunks; PDF mode normalises line breaks
-  prefilter.py                      Rule-based filter (community + domain keywords)
+  prefilter.py                      Structural noise filter for non-content sections
+  embedding_screen.py               Transformer/FAISS relevance screening against grounding data
   extractor.py                      Mock LLM — assigns structured fields via heuristics
   validator.py                      Schema validation against allowed types/categories
   duplicate.py                      Jaccard similarity duplicate detection
@@ -199,19 +238,19 @@ Rejected chunks are written to `rejected_chunks.json`. Each entry includes the r
 ```json
 {
   "status": "rejected",
-  "reason": "Methodology-only content",
-  "failed_checks": ["methodology_only"],
+  "reason": "References section / bibliographic material",
+  "failed_checks": ["references_section"],
   "chunk_id": "document.txt:pNA:c0003",
   "source_document": "document.txt",
   "page": "page not available",
   "file_type": "txt",
-  "raw_text": "The questionnaire was distributed to 120 respondents..."
+  "raw_text": "References BBS 1992. Bangladesh Census..."
 }
 ```
 
 For very long chunks, `raw_text` is replaced with `raw_text_preview` (truncated to 500 characters) and a `raw_text_truncated: true` flag.
 
-Failed check labels: `not_mandi_specific`, `not_climate_related`, `methodology_only`, `literature_review_only`, `other_community`, `political_without_climate_knowledge`, `too_vague`, `no_practical_decision_value`, `empty_or_unreadable_text`.
+Structural failed check labels: `references_section`, `bibliography_section`, `author_affiliation_or_metadata`, `acknowledgements_section`, `empty_or_unreadable_text`.
 
 ## Accepted entry schema
 

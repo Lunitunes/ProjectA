@@ -29,7 +29,7 @@ class PerformanceTracker:
     """Track runtime and optional process metrics for one pipeline run."""
 
     _STAGES = (
-        "ingestion", "chunking", "prefilter",
+        "ingestion", "chunking", "prefilter", "embedding_screening",
         "extraction", "validation", "deduplication", "reporting",
     )
 
@@ -106,6 +106,10 @@ class PerformanceTracker:
                 "ingestion_seconds":    round(self._timers["ingestion"].elapsed, 4),
                 "chunking_seconds":     round(self._timers["chunking"].elapsed, 4),
                 "prefilter_seconds":    round(self._timers["prefilter"].elapsed, 4),
+                "embedding_screening_seconds": round(
+                    self._timers["embedding_screening"].elapsed,
+                    4,
+                ),
                 "extraction_seconds":   round(self._timers["extraction"].elapsed, 4),
                 "validation_seconds":   round(self._timers["validation"].elapsed, 4),
                 "deduplication_seconds": round(self._timers["deduplication"].elapsed, 4),

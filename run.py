@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 from typing import Optional
 
+from src.embedding_screen import EmbeddingScreenConfig, RELEVANCE_ORDER
 from src.pipeline import run_pipeline
 
 
@@ -58,6 +59,11 @@ def _print_summary(summary: dict, output_dir: str) -> None:
         f"{summary['rejected']} rejected | "
         f"{summary['duplicates']} duplicate pair(s)"
     )
+    if summary.get("embedding_screened"):
+        print(
+            f"Transformer screen: {summary['embedding_screened']} screened | "
+            f"{summary['embedding_rejected']} rejected before extraction"
+        )
     print(f"Outputs written to: {output_dir}/")
     print("Key files:")
     for name in (
@@ -102,6 +108,50 @@ def main() -> None:
             "output/<document-name>-output-<run-number>/"
         ),
     )
+    embedding_group = parser.add_mutually_exclusive_group()
+    embedding_group.add_argument(
+        "--embedding-filter",
+        dest="embedding_filter",
+        action="store_true",
+        default=True,
+        help=(
+            "Screen structurally valid chunks with transformer+FAISS before "
+            "extraction. This is enabled by default."
+        ),
+    )
+    embedding_group.add_argument(
+        "--no-embedding-filter",
+        dest="embedding_filter",
+        action="store_false",
+        help="Skip transformer screening and run the structural prefilter only.",
+    )
+    parser.add_argument(
+        "--embedding-dataset",
+        default="data/combined_fixed_dataset.json",
+        help="Grounding dataset for transformer screening.",
+    )
+    parser.add_argument(
+        "--embedding-index",
+        default="data/indexes/combined_fixed_dataset.faiss",
+        help="FAISS index path for transformer screening.",
+    )
+    parser.add_argument(
+        "--embedding-records",
+        default="data/indexes/combined_fixed_dataset_records.json",
+        help="Embedding record cache path for transformer screening.",
+    )
+    parser.add_argument(
+        "--embedding-top-k",
+        type=int,
+        default=5,
+        help="Number of grounding-set matches to keep per chunk.",
+    )
+    parser.add_argument(
+        "--embedding-min-relevance",
+        choices=list(RELEVANCE_ORDER),
+        default="possible",
+        help="Minimum transformer relevance label allowed into extraction.",
+    )
     args = parser.parse_args()
 
     if args.input is None:
@@ -110,7 +160,22 @@ def main() -> None:
         input_path = _validate_input_path(args.input)
         output_dir = args.output_dir or _default_output_dir(input_path)
 
-    summary = run_pipeline(str(input_path), output_dir)
+    if args.embedding_filter:
+        embedding_config = EmbeddingScreenConfig(
+            dataset_path=args.embedding_dataset,
+            index_path=args.embedding_index,
+            records_path=args.embedding_records,
+            top_k=args.embedding_top_k,
+            min_relevance=args.embedding_min_relevance,
+        )
+        summary = run_pipeline(
+            str(input_path),
+            output_dir,
+            embedding_filter=True,
+            embedding_config=embedding_config,
+        )
+    else:
+        summary = run_pipeline(str(input_path), output_dir)
 
     _print_summary(summary, output_dir)
 

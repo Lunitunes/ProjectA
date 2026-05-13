@@ -6,6 +6,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
+from src.embedding_screen import EmbeddingScreenConfig
 from src.pipeline import run_pipeline
 
 
@@ -22,13 +23,14 @@ _PASSING = (
 
 # Text with no community keyword — all chunks will be rejected
 _GENERIC = (
-    "Climate change affects agricultural production across many regions of the world.\n\n"
-    "Statistical analysis of rainfall data shows declining trends over the past decade."
+    "References BBS 1992. Bangladesh Census.\n\n"
+    "Rashid H.E. 1991. Geography of Bangladesh. University Press Limited."
 )
 
-# Text with methodology patterns
+# Text with methodology patterns should pass the structural prefilter
 _METHODOLOGY = (
-    "The questionnaire was distributed to 120 Mandi farmers to assess rainfall knowledge.\n\n"
+    "Materials and Methods: The questionnaire was distributed to 120 Mandi farmers "
+    "to assess rainfall knowledge.\n\n"
     "Statistical analysis using SPSS confirmed p-value significance for crop yield data."
 )
 
@@ -114,15 +116,87 @@ def test_rejected_chunks_have_file_type(tmp_path):
         assert "file_type" in r
 
 
-def test_rejected_methodology_chunk_is_auditable(tmp_path):
+def test_methodology_chunks_are_not_prefilter_rejected(tmp_path):
     f = _write_txt(tmp_path / "input.txt", _METHODOLOGY)
     run_pipeline(str(f), str(tmp_path / "out"))
     records = json.loads((tmp_path / "out" / "rejected_chunks.json").read_text(encoding="utf-8"))
-    methodology_rejected = [r for r in records if "methodology_only" in r.get("failed_checks", [])]
-    assert len(methodology_rejected) >= 1
-    r = methodology_rejected[0]
-    assert "raw_text" in r or "raw_text_preview" in r
-    assert r["source_document"] == "input.txt"
+    assert records == []
+
+
+def test_embedding_filter_rejects_low_relevance_before_extraction(tmp_path, monkeypatch):
+    f = _write_txt(
+        tmp_path / "input.txt",
+        (
+            "Mandi farmers observe rainfall patterns each season to decide when to sow crops.\n\n"
+            "This unrelated paragraph discusses office furniture procurement."
+        ),
+    )
+
+    def fake_screen_chunks_for_pipeline(chunks, config):
+        assert len(chunks) == 2
+        return [
+            {
+                "chunk_id": chunks[0]["chunk_id"],
+                "best_score": 0.81,
+                "probable_relevance": "high",
+                "suggested_action": "send_to_extraction",
+                "top_matches": [],
+            },
+            {
+                "chunk_id": chunks[1]["chunk_id"],
+                "best_score": 0.12,
+                "probable_relevance": "low",
+                "suggested_action": "manual_review_or_reject",
+                "top_matches": [],
+            },
+        ], {
+            "total_chunks": 2,
+            "high_relevance": 1,
+            "possible_relevance": 0,
+            "low_relevance": 1,
+            "passed_to_extraction": 1,
+            "rejected_before_extraction": 1,
+            "model": "test-model",
+            "top_k": 5,
+            "thresholds": {"high": 0.70, "possible": 0.55},
+            "min_relevance_for_extraction": "possible",
+        }
+
+    monkeypatch.setattr(
+        "src.pipeline.screen_chunks_for_pipeline",
+        fake_screen_chunks_for_pipeline,
+    )
+
+    summary = run_pipeline(
+        str(f),
+        str(tmp_path / "out"),
+        embedding_filter=True,
+        embedding_config=EmbeddingScreenConfig(),
+    )
+
+    assert summary["accepted"] == 1
+    assert summary["embedding_screened"] == 2
+    assert summary["embedding_rejected"] == 1
+
+    rejected = json.loads((tmp_path / "out" / "rejected_chunks.json").read_text(encoding="utf-8"))
+    assert rejected[0]["failed_checks"] == ["low_embedding_relevance"]
+    assert rejected[0]["reason"] == "Low transformer relevance to grounding dataset"
+    assert rejected[0]["embedding_screen"]["best_score"] == 0.12
+
+    screening_summary = json.loads(
+        (tmp_path / "out" / "embedding_screening_summary.json").read_text(encoding="utf-8")
+    )
+    assert screening_summary["rejected_before_extraction"] == 1
+
+
+def test_reference_continuation_uses_reference_reason(tmp_path):
+    f = _write_txt(tmp_path / "input.txt", _GENERIC)
+    run_pipeline(str(f), str(tmp_path / "out"))
+    records = json.loads((tmp_path / "out" / "rejected_chunks.json").read_text(encoding="utf-8"))
+    assert len(records) == 2
+    for record in records:
+        assert record["failed_checks"] == ["references_section"]
+        assert record["reason"] == "References section / bibliographic material"
 
 
 def test_rejected_chunk_raw_text_is_not_empty(tmp_path):
@@ -154,6 +228,30 @@ def test_all_output_files_are_produced(tmp_path):
         assert (out / name).exists(), f"Missing output file: {name}"
 
 
+def test_stage_debug_folders_are_produced(tmp_path):
+    f = _write_txt(tmp_path / "input.txt", _PASSING)
+    run_pipeline(str(f), str(tmp_path / "out"))
+    out = tmp_path / "out"
+
+    expected_stage_files = [
+        "01_ingestion/chunks_debug.json",
+        "01_ingestion/stage_summary.json",
+        "02_structural_prefilter/accepted_chunks.json",
+        "02_structural_prefilter/rejected_chunks.json",
+        "03_embedding_screen/stage_summary.json",
+        "04_extraction/extracted_entries.json",
+        "05_validation/accepted_entries.json",
+        "05_validation/validation_errors.json",
+        "06_deduplication/duplicate_candidates.json",
+        "07_reports/final_accepted_entries.json",
+        "07_reports/final_rejected_chunks.json",
+        "07_reports/extraction_report.md",
+        "07_reports/performance_report.json",
+    ]
+    for name in expected_stage_files:
+        assert (out / name).exists(), f"Missing stage output file: {name}"
+
+
 def test_schema_validation_still_passes_after_iteration4(tmp_path):
     f = _write_txt(tmp_path / "input.txt", _PASSING)
     run_pipeline(str(f), str(tmp_path / "out"))
@@ -170,7 +268,7 @@ def test_pdf_rejected_chunks_have_page_metadata(tmp_path):
     pdf.write_bytes(b"%PDF-1.4")
     mock_page = MagicMock()
     mock_page.extract_text.return_value = (
-        "Statistical analysis of rainfall using SPSS regression methods confirmed significance."
+        "References BBS 1992. Bangladesh Census."
     )
     reader = MagicMock()
     reader.pages = [mock_page]

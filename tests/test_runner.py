@@ -38,8 +38,8 @@ def test_cli_mode_preserves_explicit_arguments(tmp_path, monkeypatch):
     output_dir = tmp_path / "out"
     calls = []
 
-    def fake_run_pipeline(input_path, selected_output_dir):
-        calls.append((input_path, selected_output_dir))
+    def fake_run_pipeline(input_path, selected_output_dir, embedding_filter=False, embedding_config=None):
+        calls.append((input_path, selected_output_dir, embedding_filter, embedding_config))
         return _summary()
 
     monkeypatch.setattr(sys, "argv", [
@@ -52,7 +52,10 @@ def test_cli_mode_preserves_explicit_arguments(tmp_path, monkeypatch):
 
     run.main()
 
-    assert calls == [(str(input_file), str(output_dir))]
+    assert calls[0][0] == str(input_file)
+    assert calls[0][1] == str(output_dir)
+    assert calls[0][2] is True
+    assert calls[0][3] is not None
 
 
 def test_cli_mode_uses_numbered_default_when_output_dir_omitted(tmp_path, monkeypatch):
@@ -60,8 +63,8 @@ def test_cli_mode_uses_numbered_default_when_output_dir_omitted(tmp_path, monkey
     input_file.write_text("Mandi farmers observe rainfall before sowing crops.", encoding="utf-8")
     calls = []
 
-    def fake_run_pipeline(input_path, selected_output_dir):
-        calls.append((input_path, selected_output_dir))
+    def fake_run_pipeline(input_path, selected_output_dir, embedding_filter=False, embedding_config=None):
+        calls.append((input_path, selected_output_dir, embedding_filter, embedding_config))
         return _summary()
 
     monkeypatch.chdir(tmp_path)
@@ -70,7 +73,10 @@ def test_cli_mode_uses_numbered_default_when_output_dir_omitted(tmp_path, monkey
 
     run.main()
 
-    assert calls == [(str(input_file), "output\\paper-output-1")]
+    assert calls[0][0] == str(input_file)
+    assert calls[0][1] == "output\\paper-output-1"
+    assert calls[0][2] is True
+    assert calls[0][3] is not None
 
 
 def test_guided_mode_prompts_for_input_and_output(tmp_path, monkeypatch):
@@ -80,8 +86,8 @@ def test_guided_mode_prompts_for_input_and_output(tmp_path, monkeypatch):
     responses = iter([str(input_file), str(output_dir), "y"])
     calls = []
 
-    def fake_run_pipeline(input_path, selected_output_dir):
-        calls.append((input_path, selected_output_dir))
+    def fake_run_pipeline(input_path, selected_output_dir, embedding_filter=False, embedding_config=None):
+        calls.append((input_path, selected_output_dir, embedding_filter, embedding_config))
         return _summary()
 
     monkeypatch.setattr(sys, "argv", ["run.py"])
@@ -90,4 +96,67 @@ def test_guided_mode_prompts_for_input_and_output(tmp_path, monkeypatch):
 
     run.main()
 
-    assert calls == [(str(input_file), str(output_dir))]
+    assert calls[0][0] == str(input_file)
+    assert calls[0][1] == str(output_dir)
+    assert calls[0][2] is True
+    assert calls[0][3] is not None
+
+
+def test_cli_embedding_filter_passes_embedding_config(tmp_path, monkeypatch):
+    input_file = tmp_path / "paper.pdf"
+    input_file.write_text("Garo farmers observe flooding before planting.", encoding="utf-8")
+    output_dir = tmp_path / "out"
+    calls = []
+
+    def fake_run_pipeline(input_path, selected_output_dir, embedding_filter=False, embedding_config=None):
+        calls.append((input_path, selected_output_dir, embedding_filter, embedding_config))
+        return {
+            **_summary(),
+            "embedding_screened": 2,
+            "embedding_rejected": 1,
+        }
+
+    monkeypatch.setattr(sys, "argv", [
+        "run.py",
+        str(input_file),
+        "--output-dir",
+        str(output_dir),
+        "--embedding-filter",
+        "--embedding-min-relevance",
+        "high",
+        "--embedding-top-k",
+        "3",
+    ])
+    monkeypatch.setattr(run, "run_pipeline", fake_run_pipeline)
+
+    run.main()
+
+    assert calls[0][0] == str(input_file)
+    assert calls[0][1] == str(output_dir)
+    assert calls[0][2] is True
+    assert calls[0][3].min_relevance == "high"
+    assert calls[0][3].top_k == 3
+
+
+def test_cli_can_disable_default_embedding_filter(tmp_path, monkeypatch):
+    input_file = tmp_path / "paper.pdf"
+    input_file.write_text("Garo farmers observe flooding before planting.", encoding="utf-8")
+    output_dir = tmp_path / "out"
+    calls = []
+
+    def fake_run_pipeline(input_path, selected_output_dir, embedding_filter=False, embedding_config=None):
+        calls.append((input_path, selected_output_dir, embedding_filter, embedding_config))
+        return _summary()
+
+    monkeypatch.setattr(sys, "argv", [
+        "run.py",
+        str(input_file),
+        "--output-dir",
+        str(output_dir),
+        "--no-embedding-filter",
+    ])
+    monkeypatch.setattr(run, "run_pipeline", fake_run_pipeline)
+
+    run.main()
+
+    assert calls == [(str(input_file), str(output_dir), False, None)]
