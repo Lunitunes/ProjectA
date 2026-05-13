@@ -8,9 +8,7 @@ from .ingestion import ingest_file
 from .prefilter import passes_prefilter
 from .embedding_screen import (
     EmbeddingScreenConfig,
-    build_summary as build_embedding_summary,
-    relevance_passes,
-    screen_chunks_for_pipeline,
+    progressive_screen_chunks_for_pipeline,
 )
 from .extractor import extract_entry
 from .validator import validate_entry
@@ -19,13 +17,15 @@ from .tracker import PerformanceTracker
 
 _RAW_TEXT_LIMIT = 500
 _STAGE_DIRS = {
-    "ingestion": "01_ingestion",
-    "prefilter": "02_structural_prefilter",
-    "embedding": "03_embedding_screen",
-    "extraction": "04_extraction",
-    "validation": "05_validation",
-    "deduplication": "06_deduplication",
-    "reports": "07_reports",
+    "ingestion":            "01_ingestion",
+    "prefilter":            "02_structural_prefilter",
+    "embedding":            "03_embedding_screen",
+    "anchor_context":       "04_anchor_context",
+    "candidate_comparison": "05_candidate_comparison",
+    "extraction":           "06_llm_extraction",
+    "validation":           "07_validation",
+    "deduplication":        "08_deduplication",
+    "reports":              "09_reports",
 }
 
 
@@ -62,6 +62,7 @@ def run_pipeline(
     embedding_rejected_chunks: list[dict] = []
     embedding_results: list[dict] = []
     embedding_summary: dict | None = None
+    embedding_candidates: list[dict] = []
     extracted_entries: list[dict] = []
     validation_rejected_chunks: list[dict] = []
     section_state: dict[str, str | None] = {}
@@ -84,40 +85,23 @@ def run_pipeline(
         config = embedding_config or EmbeddingScreenConfig()
         if extraction_candidates:
             tracker.start("embedding_screening")
-            embedding_results, embedding_summary = screen_chunks_for_pipeline(
-                extraction_candidates,
-                config,
+            embedding_candidates, embedding_rejected_chunks, embedding_summary = (
+                progressive_screen_chunks_for_pipeline(
+                    extraction_candidates,
+                    config,
+                )
             )
             tracker.stop("embedding_screening")
         else:
-            embedding_summary = build_embedding_summary(
-                [],
-                config.top_k,
-                config.min_relevance,
-            )
+            embedding_summary = _empty_progressive_metrics(config)
 
-        screened_candidates: list[dict] = []
-        for chunk, result in zip(extraction_candidates, embedding_results):
-            if relevance_passes(result["probable_relevance"], config.min_relevance):
-                screened_candidates.append(chunk)
-                embedding_accepted_chunks.append(_chunk_screen_record(chunk, result))
-            else:
-                rejection = _rejection_record(
-                    chunk,
-                    source_document,
-                    ["low_embedding_relevance"],
-                    details={
-                        "embedding_screen": {
-                            "best_score": result["best_score"],
-                            "probable_relevance": result["probable_relevance"],
-                            "suggested_action": result["suggested_action"],
-                            "top_matches": result["top_matches"],
-                        },
-                    },
-                )
-                rejected_chunks.append(rejection)
-                embedding_rejected_chunks.append(rejection)
-        extraction_candidates = screened_candidates
+        embedding_results = embedding_candidates
+        embedding_accepted_chunks = embedding_candidates
+        rejected_chunks.extend(embedding_rejected_chunks)
+        extraction_candidates = [
+            _candidate_to_extraction_chunk(candidate)
+            for candidate in embedding_candidates
+        ]
 
     entry_counter = 1
     for chunk in extraction_candidates:
@@ -176,6 +160,7 @@ def run_pipeline(
         embedding_filter=embedding_filter,
         embedding_results=embedding_results,
         embedding_summary=embedding_summary,
+        embedding_candidates=embedding_candidates,
         embedding_accepted_chunks=embedding_accepted_chunks,
         embedding_rejected_chunks=embedding_rejected_chunks,
         extracted_entries=extracted_entries,
@@ -200,9 +185,12 @@ def run_pipeline(
         ingestion_warnings=len(ingestion_warnings),
     )
     performance_report["embedding_filter_enabled"] = embedding_filter
-    performance_report["embedding_screened_chunks"] = len(embedding_results)
+    performance_report["embedding_screened_chunks"] = (embedding_summary or {}).get(
+        "input_paragraphs",
+        len(embedding_results),
+    )
     performance_report["embedding_rejected_chunks"] = (embedding_summary or {}).get(
-        "rejected_before_extraction",
+        "rejected_chunks",
         0,
     )
     _write_json(output_path / "performance_report.json", performance_report)
@@ -218,23 +206,66 @@ def run_pipeline(
         "validation_errors":   len(validation_errors),
         "duplicates":          len(duplicate_candidates),
         "ingestion_warnings":  len(ingestion_warnings),
-        "embedding_screened":   len(embedding_results),
+        "embedding_screened":   (embedding_summary or {}).get(
+            "input_paragraphs",
+            len(embedding_results),
+        ),
         "embedding_rejected":   (embedding_summary or {}).get(
-            "rejected_before_extraction",
+            "rejected_chunks",
             0,
         ),
     }
 
 
-def _chunk_debug_record(chunk: dict) -> dict:
+def _empty_progressive_metrics(config: EmbeddingScreenConfig) -> dict:
     return {
-        "chunk_id":        chunk.get("chunk_id", f"chunk_{chunk['chunk_index']:04d}"),
+        "filter_type": "progressive_anchor_context",
+        "paragraph_triage_threshold": config.paragraph_triage_threshold,
+        "sentence_anchor_threshold": config.sentence_anchor_threshold,
+        "input_paragraphs": 0,
+        "paragraphs_rejected_junk": 0,
+        "paragraphs_embedded": 0,
+        "paragraphs_below_triage_threshold": 0,
+        "paragraphs_sent_to_sentence_filter": 0,
+        "sentences_detected": 0,
+        "sentences_embedded": 0,
+        "sentences_skipped_noise": 0,
+        "anchor_sentences_found": 0,
+        "candidate_mini_chunks_created": 0,
+        "rejected_chunks": 0,
+        "average_paragraph_score": 0,
+        "average_anchor_score": 0,
+        "estimated_original_text_chars": 0,
+        "estimated_candidate_text_chars": 0,
+        "estimated_text_reduction_ratio": 0,
+        "runtime_seconds": 0,
+    }
+
+
+def _candidate_to_extraction_chunk(candidate: dict) -> dict:
+    return {
+        **candidate,
+        "chunk_id": candidate["candidate_id"],
+        "text": candidate["anchor_text"],
+        "raw_text": candidate["anchor_text"],
+        "supporting_context": candidate.get("context_text", ""),
+        "source_document": candidate.get("source_document", ""),
+        "page": candidate.get("page", "page not available"),
+        "file_type": candidate.get("file_type", "unknown"),
+    }
+
+
+def _chunk_debug_record(chunk: dict) -> dict:
+    fallback_id = chunk.get("candidate_id") or f"chunk_{chunk.get('chunk_index', 0):04d}"
+    text = chunk.get("text") or chunk.get("anchor_text") or chunk.get("raw_text") or ""
+    return {
+        "chunk_id":        chunk.get("chunk_id", fallback_id),
         "source_document": chunk.get("source_document", ""),
         "page":            chunk.get("page", "page not available"),
         "file_type":       chunk.get("file_type", "unknown"),
         "chunk_type":      chunk.get("chunk_type", "paragraph"),
-        "raw_text":        chunk["text"],
-        "char_count":      chunk.get("char_count", len(chunk["text"])),
+        "raw_text":        text,
+        "char_count":      chunk.get("char_count", len(text)),
     }
 
 
@@ -255,6 +286,18 @@ def _stage_dir(output_path: Path, stage: str) -> Path:
     return path
 
 
+def _split_embedding_rejected(rejected: list[dict]) -> tuple[list[dict], list[dict]]:
+    """Split embedding rejected list into paragraph-stage and anchor-stage rejections."""
+    paragraph_rejected = []
+    anchor_rejected = []
+    for record in rejected:
+        if "no_anchor_sentence" in record.get("failed_checks", []):
+            anchor_rejected.append(record)
+        else:
+            paragraph_rejected.append(record)
+    return paragraph_rejected, anchor_rejected
+
+
 def _write_stage_outputs(
     output_path: Path,
     *,
@@ -266,6 +309,7 @@ def _write_stage_outputs(
     embedding_filter: bool,
     embedding_results: list[dict],
     embedding_summary: dict | None,
+    embedding_candidates: list[dict],
     embedding_accepted_chunks: list[dict],
     embedding_rejected_chunks: list[dict],
     extracted_entries: list[dict],
@@ -276,6 +320,7 @@ def _write_stage_outputs(
     rejected_chunks: list[dict],
     report_text: str,
 ) -> None:
+    # 01_ingestion
     ingestion_dir = _stage_dir(output_path, "ingestion")
     _write_json(ingestion_dir / "chunks_debug.json", chunk_debug_records)
     _write_json(ingestion_dir / "ingestion_warnings.json", ingestion_warnings)
@@ -286,6 +331,7 @@ def _write_stage_outputs(
         "ingestion_warnings": len(ingestion_warnings),
     })
 
+    # 02_structural_prefilter
     prefilter_dir = _stage_dir(output_path, "prefilter")
     _write_json(prefilter_dir / "accepted_chunks.json", prefilter_accepted_chunks)
     _write_json(prefilter_dir / "rejected_chunks.json", prefilter_rejected_chunks)
@@ -296,43 +342,93 @@ def _write_stage_outputs(
         "rejected_chunks": len(prefilter_rejected_chunks),
     })
 
+    # 03_embedding_screen — paragraph-level triage only
+    # 04_anchor_context  — sentence anchor detection + mini-chunk generation
+    # 05_candidate_comparison — candidates with preserved comparison metadata
     embedding_dir = _stage_dir(output_path, "embedding")
+    anchor_context_dir = _stage_dir(output_path, "anchor_context")
+    candidate_comparison_dir = _stage_dir(output_path, "candidate_comparison")
+    summary = embedding_summary or {}
+
     if embedding_filter:
+        paragraph_rejected, anchor_rejected = _split_embedding_rejected(embedding_rejected_chunks)
+
         _write_json(embedding_dir / "input_chunks.json", prefilter_accepted_chunks)
-        _write_json(embedding_dir / "accepted_chunks.json", embedding_accepted_chunks)
-        _write_json(embedding_dir / "rejected_chunks.json", embedding_rejected_chunks)
-        _write_json(embedding_dir / "embedding_screening_results.json", embedding_results)
-        _write_json(embedding_dir / "embedding_screening_summary.json", embedding_summary or {})
+        _write_json(embedding_dir / "paragraph_rejected.json", paragraph_rejected)
         _write_json(embedding_dir / "stage_summary.json", {
             "stage": "embedding_screen",
             "enabled": True,
             "input_chunks": len(prefilter_accepted_chunks),
-            "accepted_chunks": len(embedding_accepted_chunks),
-            "rejected_chunks": len(embedding_rejected_chunks),
+            "paragraphs_rejected_junk": summary.get("paragraphs_rejected_junk", 0),
+            "paragraphs_embedded": summary.get("paragraphs_embedded", 0),
+            "paragraphs_below_threshold": summary.get("paragraphs_below_triage_threshold", 0),
+            "paragraphs_sent_to_sentence_filter": summary.get("paragraphs_sent_to_sentence_filter", 0),
+            "paragraph_triage_threshold": summary.get("paragraph_triage_threshold", 0),
+            "rejected_paragraphs": len(paragraph_rejected),
         })
+
+        _write_json(anchor_context_dir / "candidates.json", embedding_candidates)
+        _write_json(anchor_context_dir / "anchor_rejected.json", anchor_rejected)
+        _write_json(anchor_context_dir / "stage_summary.json", {
+            "stage": "anchor_context",
+            "enabled": True,
+            "paragraphs_sent_to_sentence_filter": summary.get("paragraphs_sent_to_sentence_filter", 0),
+            "sentences_detected": summary.get("sentences_detected", 0),
+            "sentences_embedded": summary.get("sentences_embedded", 0),
+            "anchor_sentences_found": summary.get("anchor_sentences_found", 0),
+            "candidate_mini_chunks_created": len(embedding_candidates),
+            "anchor_rejected": len(anchor_rejected),
+            "sentence_anchor_threshold": summary.get("sentence_anchor_threshold", 0),
+        })
+
+        _write_json(candidate_comparison_dir / "compared_candidates.json", embedding_candidates)
+        _write_json(candidate_comparison_dir / "stage_summary.json", {
+            "stage": "candidate_comparison",
+            "enabled": True,
+            "candidates": len(embedding_candidates),
+        })
+
         extraction_input_chunks = embedding_accepted_chunks
     else:
         _write_json(embedding_dir / "input_chunks.json", prefilter_accepted_chunks)
-        _write_json(embedding_dir / "accepted_chunks.json", prefilter_accepted_chunks)
-        _write_json(embedding_dir / "rejected_chunks.json", [])
+        _write_json(embedding_dir / "paragraph_rejected.json", [])
         _write_json(embedding_dir / "stage_summary.json", {
             "stage": "embedding_screen",
             "enabled": False,
             "input_chunks": len(prefilter_accepted_chunks),
-            "accepted_chunks": len(prefilter_accepted_chunks),
-            "rejected_chunks": 0,
+            "rejected_paragraphs": 0,
         })
+
+        _write_json(anchor_context_dir / "candidates.json", [])
+        _write_json(anchor_context_dir / "anchor_rejected.json", [])
+        _write_json(anchor_context_dir / "stage_summary.json", {
+            "stage": "anchor_context",
+            "enabled": False,
+        })
+
+        _write_json(candidate_comparison_dir / "compared_candidates.json", [])
+        _write_json(candidate_comparison_dir / "stage_summary.json", {
+            "stage": "candidate_comparison",
+            "enabled": False,
+        })
+
         extraction_input_chunks = prefilter_accepted_chunks
 
+    # 06_llm_extraction — mock LLM extraction into final schema
     extraction_dir = _stage_dir(output_path, "extraction")
     _write_json(extraction_dir / "input_chunks.json", extraction_input_chunks)
     _write_json(extraction_dir / "extracted_entries.json", extracted_entries)
+    _write_json(extraction_dir / "accepted.json", accepted_entries)
+    _write_json(extraction_dir / "rejected.json", validation_rejected_chunks)
     _write_json(extraction_dir / "stage_summary.json", {
-        "stage": "extraction",
+        "stage": "llm_extraction",
         "input_chunks": len(extraction_input_chunks),
         "extracted_entries": len(extracted_entries),
+        "accepted_records": len(accepted_entries),
+        "rejected_records": len(validation_rejected_chunks),
     })
 
+    # 07_validation
     validation_dir = _stage_dir(output_path, "validation")
     _write_json(validation_dir / "accepted_entries.json", accepted_entries)
     _write_json(validation_dir / "rejected_chunks.json", validation_rejected_chunks)
@@ -345,6 +441,7 @@ def _write_stage_outputs(
         "validation_errors": len(validation_errors),
     })
 
+    # 08_deduplication
     deduplication_dir = _stage_dir(output_path, "deduplication")
     _write_json(deduplication_dir / "input_entries.json", accepted_entries)
     _write_json(deduplication_dir / "duplicate_candidates.json", duplicate_candidates)
@@ -354,6 +451,7 @@ def _write_stage_outputs(
         "duplicate_candidate_pairs": len(duplicate_candidates),
     })
 
+    # 09_reports
     reports_dir = _stage_dir(output_path, "reports")
     _write_json(reports_dir / "final_accepted_entries.json", accepted_entries)
     _write_json(reports_dir / "final_rejected_chunks.json", rejected_chunks)
@@ -375,12 +473,13 @@ def _rejection_record(
 ) -> dict:
     rejection_reason = reason or _reason_from_checks(failed_checks)
     chunk_text = chunk.get("text", "")
+    fallback_id = chunk.get("candidate_id") or f"chunk_{chunk.get('chunk_index', 0):04d}"
 
     record: dict = {
         "status":          "rejected",
         "reason":          rejection_reason,
         "failed_checks":   failed_checks,
-        "chunk_id":        chunk.get("chunk_id", f"chunk_{chunk['chunk_index']:04d}"),
+        "chunk_id":        chunk.get("chunk_id", fallback_id),
         "source_document": source_document,
         "page":            chunk.get("page", "page not available"),
         "file_type":       chunk.get("file_type", "unknown"),
@@ -457,9 +556,14 @@ def _build_report(
         f"| Duplicate candidate pairs | {len(duplicate_candidates)} |",
     ]
     if embedding_summary:
+        screened = embedding_summary.get("input_paragraphs", embedding_summary.get("total_chunks", 0))
+        rejected_before_extraction = embedding_summary.get(
+            "rejected_chunks",
+            embedding_summary.get("rejected_before_extraction", 0),
+        )
         lines.extend([
-            f"| Transformer-screened chunks | {embedding_summary['total_chunks']} |",
-            f"| Transformer rejected before extraction | {embedding_summary['rejected_before_extraction']} |",
+            f"| Transformer-screened chunks | {screened} |",
+            f"| Transformer rejected before extraction | {rejected_before_extraction} |",
         ])
     lines.extend([
         "",
@@ -469,7 +573,12 @@ def _build_report(
 
     if accepted_entries:
         for entry in accepted_entries:
-            preview = entry["standardized_statement"][:100].replace("\n", " ")
+            statement = (
+                entry.get("standardized_statement")
+                or " ".join(entry.get("semantic_facts", []))
+                or entry.get("raw_text", "")
+            )
+            preview = statement[:100].replace("\n", " ")
             confidence_label = entry["confidence_level"].split(" — ")[0]
             lines.append(
                 f"- **{entry['id']}** | {entry['category']} | {confidence_label}  \n"

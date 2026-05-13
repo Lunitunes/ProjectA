@@ -91,10 +91,19 @@ def _confidence_level(text: str) -> str:
     high_signals = ["always", "every year", "traditionally", "generations", "consistently"]
     medium_signals = ["usually", "often", "generally", "tend to", "most years"]
     if any(k in normalized_text for k in high_signals):
-        return "High — consistent with traditional practice reported across generations"
+        return "High"
     if any(k in normalized_text for k in medium_signals):
-        return "Medium — stated as common practice without explicit frequency"
-    return "Low — single mention without corroboration"
+        return "Medium"
+    return "Low"
+
+
+def _confidence_note(level: str) -> str:
+    notes = {
+        "High": "stated as a consistent or traditional practice in the source text",
+        "Medium": "stated as a common practice without explicit corroboration",
+        "Low": "single mention without corroboration",
+    }
+    return notes.get(level, "single mention without corroboration")
 
 
 def _observe_and_respond(text: str) -> bool:
@@ -133,8 +142,13 @@ def entry_id(entry_number: int) -> str:
 
 
 def extract_entry(chunk: dict, source_document: str, entry_number: int) -> dict:
-    """Return a structured knowledge entry dict (mock mode)."""
-    text = chunk["text"]
+    """Return a structured knowledge entry dict (mock transformer mode).
+
+    For progressive-filter candidates, anchor_text is the evidence source and
+    context_text is only used for source/location clarification.
+    """
+    text = chunk.get("anchor_text") or chunk["text"]
+    context = chunk.get("context_text") or chunk.get("supporting_context") or ""
 
     category = _pick_signal_label(text, _CATEGORY_SIGNALS, "Seasonal Observation")
     knowledge_type = _pick_signal_label(
@@ -145,31 +159,50 @@ def extract_entry(chunk: dict, source_document: str, entry_number: int) -> dict:
     confidence = _confidence_level(text)
     keywords = _extract_keywords(text)
 
-    if _observe_and_respond(text):
-        context_of_use = "When observing environmental or seasonal conditions"
-        action_taken = ["Apply knowledge to farming or land-use decision"]
-        exceptions = ["May vary by specific location or year"]
-    else:
-        context_of_use = "not_applicable"
-        action_taken = "not_applicable"
-        exceptions = "not_applicable"
-
     return {
         "id":                    _entry_id(entry_number),
         "raw_text":              text,
-        "standardized_statement": text,
-        "location":              "not documented in source",
+        "semantic_facts":        [_semantic_fact(text)],
+        "location":              _infer_location(f"{text} {context}"),
         "knowledge_type":        knowledge_type,
         "category":              category,
-        "context_of_use":        context_of_use,
-        "action_taken":          action_taken,
-        "exceptions":            exceptions,
+        "exceptions":            _infer_exceptions(context),
         "confidence_level":      confidence,
-        "cultural_notes":        "Cultural transmission not documented in source.",
+        "confidence_note":       _confidence_note(confidence),
         "source": {
-            "citation": source_document,
+            "citation": chunk.get("source_document") or source_document,
             "page":     chunk.get("page", "page not available"),
-            "location": "not documented in source",
         },
         "keywords": keywords,
     }
+
+
+def _semantic_fact(text: str) -> str:
+    """Create a simple self-contained fact from anchor evidence only."""
+    stripped = text.strip()
+    if re.search(r"\b(Garo|Mandi)\b", stripped, flags=re.IGNORECASE):
+        return stripped
+    if _observe_and_respond(stripped):
+        return f"Garo/Mandi farmers use this practice or observation: {stripped}"
+    return stripped
+
+
+def _infer_location(text: str) -> str:
+    lower = text.lower()
+    if "netrokona" in lower and "bangladesh" in lower:
+        if "durgapur" in lower:
+            return "Durgapur, Netrokona, Bangladesh"
+        return "Netrokona, Bangladesh"
+    if "bangladesh" in lower:
+        return "Bangladesh"
+    return "not documented in source"
+
+
+def _infer_exceptions(context: str) -> str:
+    lower = context.lower()
+    if "landless" in lower or "losing access" in lower or "land access" in lower:
+        return (
+            "Source context notes land access pressure, so the practice may be at risk "
+            "where access to traditional land is lost."
+        )
+    return ""

@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import re
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -28,6 +30,11 @@ class EmbeddingScreenConfig:
     records_path: str = "data/indexes/combined_fixed_dataset_records.json"
     top_k: int = 5
     min_relevance: str = "possible"
+    paragraph_triage_threshold: float = 0.55
+    sentence_anchor_threshold: float = 0.58
+    context_window: int = 1
+    merge_nearby_anchors: bool = True
+    max_anchor_gap: int = 2
 
 
 def load_json(path: str | Path, label: str) -> Any:
@@ -228,6 +235,332 @@ def screen_chunks(chunks: list[dict], model, index, records: list[dict], top_k: 
     return results
 
 
+def _raw_text(chunk: dict) -> str:
+    return chunk.get("text") or chunk.get("raw_text") or ""
+
+
+def _preview(text: str, limit: int = 500) -> str:
+    return text[:limit]
+
+
+def _junk_checks(text: str) -> list[str]:
+    stripped = " ".join(text.split())
+    lower = stripped.lower()
+    if not stripped or len(stripped) < 30:
+        return ["empty_or_extremely_short_text"]
+
+    checks: list[str] = []
+    if re.match(r"^(references|bibliography|literature cited)\b", lower):
+        checks.append("references_section")
+    if lower in {"references", "bibliography"}:
+        checks.append("references_section")
+
+    url_count = len(re.findall(r"https?://|www\.|doi(?:\.org|:)", lower))
+    if url_count >= 2 or (url_count >= 1 and len(stripped) < 220):
+        checks.append("doi_or_url_heavy_metadata")
+
+    citation_like = len(re.findall(r"\b(?:19|20)\d{2}\b|(?:vol\.|journal|press|university|pp\.|et al\.)", lower))
+    sentences = max(1, len(_split_sentences(stripped)))
+    if citation_like >= 4 and citation_like / sentences >= 1.5:
+        checks.append("mostly_citation_reference_text")
+
+    header_terms = ["issn", "journal of", "volume", "copyright", "all rights reserved"]
+    if len(stripped) < 180 and any(term in lower for term in header_terms):
+        checks.append("journal_header_footer")
+
+    return checks
+
+
+def _junk_reason(checks: list[str]) -> str:
+    if "references_section" in checks:
+        return "References section / bibliographic material"
+    if "doi_or_url_heavy_metadata" in checks:
+        return "DOI or URL-heavy metadata"
+    if "journal_header_footer" in checks:
+        return "Journal header/footer"
+    if "mostly_citation_reference_text" in checks:
+        return "Mostly citation/reference text"
+    return "Empty or extremely short text"
+
+
+def _rejected_record(
+    chunk: dict,
+    reason: str,
+    failed_checks: list[str],
+    *,
+    details: dict | None = None,
+) -> dict:
+    text = _raw_text(chunk)
+    record = {
+        "status": "rejected",
+        "filter_type": "progressive_anchor_context",
+        "reason": reason,
+        "failed_checks": failed_checks,
+        "chunk_id": chunk.get("chunk_id", "unknown"),
+        "source_document": chunk.get("source_document") or chunk.get("source_file", "unknown"),
+        "page": chunk.get("page", "page not available"),
+        "file_type": chunk.get("file_type", "unknown"),
+        "raw_text_preview": _preview(text),
+    }
+    if details:
+        record.update(details)
+    return record
+
+
+def _split_sentences(text: str) -> list[dict]:
+    normalized = " ".join(text.split())
+    if not normalized:
+        return []
+    parts = re.split(r"(?<=[.!?])\s+(?=[A-Z0-9\"'(\[])", normalized)
+    sentences = []
+    for index, sentence in enumerate(part.strip() for part in parts if part.strip()):
+        sentences.append({
+            "id": f"s{index + 1:03d}",
+            "index": index,
+            "text": sentence,
+        })
+    return sentences
+
+
+def _sentence_noise_checks(sentence: str) -> list[str]:
+    lower = sentence.lower().strip()
+    if len(lower) < 20:
+        return ["too_short_sentence"]
+    if re.fullmatch(r"[\W\d\s]+", lower):
+        return ["non_content_sentence"]
+    if len(re.findall(r"https?://|www\.|doi(?:\.org|:)", lower)) >= 1 and len(lower) < 180:
+        return ["metadata_sentence"]
+    if re.match(r"^(table|figure|fig\.|source:)\b", lower):
+        return ["caption_or_table_sentence"]
+    return []
+
+
+def _search_texts(texts: list[str], model, index, records: list[dict], top_k: int) -> list[dict]:
+    import numpy as np
+
+    if not texts:
+        return []
+    embeddings = model.encode(
+        texts,
+        normalize_embeddings=True,
+        show_progress_bar=True,
+        batch_size=32,
+    )
+    scores_matrix, indices_matrix = index.search(embeddings.astype(np.float32), top_k)
+    searches: list[dict] = []
+    for scores, indices in zip(scores_matrix, indices_matrix):
+        top_matches = []
+        for rank, (score, idx) in enumerate(zip(scores, indices), start=1):
+            if idx < 0:
+                continue
+            record = records[idx]
+            matched_text = record["text"]
+            top_matches.append({
+                "rank": rank,
+                "embedding_id": record["embedding_id"],
+                "parent_id": record["parent_id"],
+                "score": round(float(score), 4),
+                "category": record["category"],
+                "knowledge_type": record["knowledge_type"],
+                "matched_fact": (
+                    matched_text[:250] + "..."
+                    if len(matched_text) > 250
+                    else matched_text
+                ),
+                "source": record["source"],
+            })
+        searches.append({
+            "best_score": top_matches[0]["score"] if top_matches else 0.0,
+            "top_matches": top_matches,
+        })
+    return searches
+
+
+def _anchor_groups(anchors: list[dict], max_anchor_gap: int, merge_nearby: bool) -> list[list[dict]]:
+    if not anchors:
+        return []
+    if not merge_nearby:
+        return [[anchor] for anchor in anchors]
+
+    groups: list[list[dict]] = [[anchors[0]]]
+    for anchor in anchors[1:]:
+        previous = groups[-1][-1]
+        if anchor["sentence"]["index"] - previous["sentence"]["index"] <= max_anchor_gap:
+            groups[-1].append(anchor)
+        else:
+            groups.append([anchor])
+    return groups
+
+
+def progressive_screen_chunks(
+    chunks: list[dict],
+    model,
+    index,
+    records: list[dict],
+    config: EmbeddingScreenConfig,
+) -> tuple[list[dict], list[dict], dict]:
+    """Progressively filter paragraphs into anchor/context evidence candidates."""
+    started = time.perf_counter()
+    metrics = {
+        "filter_type": "progressive_anchor_context",
+        "paragraph_triage_threshold": config.paragraph_triage_threshold,
+        "sentence_anchor_threshold": config.sentence_anchor_threshold,
+        "input_paragraphs": len(chunks),
+        "paragraphs_rejected_junk": 0,
+        "paragraphs_embedded": 0,
+        "paragraphs_below_triage_threshold": 0,
+        "paragraphs_sent_to_sentence_filter": 0,
+        "sentences_detected": 0,
+        "sentences_embedded": 0,
+        "sentences_skipped_noise": 0,
+        "anchor_sentences_found": 0,
+        "candidate_mini_chunks_created": 0,
+        "rejected_chunks": 0,
+        "average_paragraph_score": 0,
+        "average_anchor_score": 0,
+        "estimated_original_text_chars": sum(len(_raw_text(chunk)) for chunk in chunks),
+        "estimated_candidate_text_chars": 0,
+        "estimated_text_reduction_ratio": 0,
+        "runtime_seconds": 0,
+    }
+    candidates: list[dict] = []
+    rejected: list[dict] = []
+    paragraph_scores: list[float] = []
+    anchor_scores: list[float] = []
+
+    paragraph_ready: list[dict] = []
+    for chunk in chunks:
+        checks = _junk_checks(_raw_text(chunk))
+        if checks:
+            metrics["paragraphs_rejected_junk"] += 1
+            rejected.append(_rejected_record(chunk, _junk_reason(checks), checks))
+        else:
+            paragraph_ready.append(chunk)
+
+    paragraph_results = screen_chunks(paragraph_ready, model, index, records, config.top_k)
+    metrics["paragraphs_embedded"] = len(paragraph_results)
+
+    for chunk, paragraph_result in zip(paragraph_ready, paragraph_results):
+        paragraph_score = float(paragraph_result["best_score"])
+        paragraph_scores.append(paragraph_score)
+        if paragraph_score < config.paragraph_triage_threshold:
+            metrics["paragraphs_below_triage_threshold"] += 1
+            rejected.append(_rejected_record(
+                chunk,
+                "Below paragraph triage threshold",
+                ["low_paragraph_relevance"],
+                details={
+                    "paragraph_best_score": round(paragraph_score, 4),
+                    "paragraph_threshold": config.paragraph_triage_threshold,
+                },
+            ))
+            continue
+
+        metrics["paragraphs_sent_to_sentence_filter"] += 1
+        sentences = _split_sentences(_raw_text(chunk))
+        metrics["sentences_detected"] += len(sentences)
+        sentence_inputs = []
+        sentence_records = []
+        for sentence in sentences:
+            if _sentence_noise_checks(sentence["text"]):
+                metrics["sentences_skipped_noise"] += 1
+                continue
+            sentence_inputs.append(sentence["text"])
+            sentence_records.append(sentence)
+
+        sentence_results = _search_texts(sentence_inputs, model, index, records, config.top_k)
+        metrics["sentences_embedded"] += len(sentence_results)
+
+        anchors = []
+        for sentence, sentence_result in zip(sentence_records, sentence_results):
+            score = float(sentence_result["best_score"])
+            if score >= config.sentence_anchor_threshold:
+                anchors.append({
+                    "sentence": sentence,
+                    "best_score": score,
+                    "top_matches": sentence_result["top_matches"],
+                })
+                anchor_scores.append(score)
+
+        metrics["anchor_sentences_found"] += len(anchors)
+        if not anchors:
+            rejected.append(_rejected_record(
+                chunk,
+                "No sentence exceeded anchor threshold",
+                ["no_anchor_sentence"],
+                details={
+                    "paragraph_best_score": round(paragraph_score, 4),
+                    "sentence_anchor_threshold": config.sentence_anchor_threshold,
+                },
+            ))
+            continue
+
+        sentence_by_index = {sentence["index"]: sentence for sentence in sentences}
+        for group_number, group in enumerate(
+            _anchor_groups(anchors, config.max_anchor_gap, config.merge_nearby_anchors),
+            start=1,
+        ):
+            anchor_indices = {item["sentence"]["index"] for item in group}
+            context_indices: set[int] = set()
+            for anchor_index in anchor_indices:
+                for offset in range(-config.context_window, config.context_window + 1):
+                    target_index = anchor_index + offset
+                    if target_index in sentence_by_index:
+                        context_indices.add(target_index)
+
+            ordered_context = [sentence_by_index[i] for i in sorted(context_indices)]
+            ordered_anchors = [sentence_by_index[i] for i in sorted(anchor_indices)]
+            non_anchor_context = [
+                sentence["id"]
+                for sentence in ordered_context
+                if sentence["index"] not in anchor_indices
+            ]
+            best_anchor = max(group, key=lambda item: item["best_score"])
+            context_text = " ".join(sentence["text"] for sentence in ordered_context)
+            candidate = {
+                "status": "candidate",
+                "filter_type": "progressive_anchor_context",
+                "source_chunk_id": chunk.get("chunk_id", "unknown"),
+                "candidate_id": f"{chunk.get('chunk_id', 'chunk')}::cand{group_number:03d}",
+                "source_document": chunk.get("source_document") or chunk.get("source_file", "unknown"),
+                "page": chunk.get("page", "page not available"),
+                "file_type": chunk.get("file_type", "unknown"),
+                "paragraph_screen": {
+                    "best_score": round(paragraph_score, 4),
+                    "threshold": config.paragraph_triage_threshold,
+                    "top_matches": paragraph_result["top_matches"],
+                },
+                "anchor_sentence_ids": [sentence["id"] for sentence in ordered_anchors],
+                "context_sentence_ids": non_anchor_context,
+                "anchor_text": " ".join(sentence["text"] for sentence in ordered_anchors),
+                "context_text": context_text,
+                "best_anchor_score": round(float(best_anchor["best_score"]), 4),
+                "anchor_top_matches": best_anchor["top_matches"],
+                "notes": [],
+            }
+            candidates.append(candidate)
+            metrics["estimated_candidate_text_chars"] += len(context_text)
+
+    metrics["candidate_mini_chunks_created"] = len(candidates)
+    metrics["rejected_chunks"] = len(rejected)
+    metrics["average_paragraph_score"] = (
+        round(sum(paragraph_scores) / len(paragraph_scores), 4)
+        if paragraph_scores else 0
+    )
+    metrics["average_anchor_score"] = (
+        round(sum(anchor_scores) / len(anchor_scores), 4)
+        if anchor_scores else 0
+    )
+    original_chars = metrics["estimated_original_text_chars"]
+    candidate_chars = metrics["estimated_candidate_text_chars"]
+    metrics["estimated_text_reduction_ratio"] = (
+        round(1 - (candidate_chars / original_chars), 4)
+        if original_chars else 0
+    )
+    metrics["runtime_seconds"] = round(time.perf_counter() - started, 4)
+    return candidates, rejected, metrics
+
+
 def build_summary(
     results: list[dict],
     top_k: int,
@@ -286,3 +619,32 @@ def screen_chunks_for_pipeline(
     )
     results = screen_chunks(chunks, model, index, records, config.top_k)
     return results, build_summary(results, config.top_k, config.min_relevance)
+
+
+def progressive_screen_chunks_for_pipeline(
+    chunks: list[dict],
+    config: EmbeddingScreenConfig,
+) -> tuple[list[dict], list[dict], dict]:
+    """Load model/index and run progressive anchor/context screening."""
+    try:
+        from sentence_transformers import SentenceTransformer
+    except ImportError as exc:
+        raise RuntimeError(
+            "sentence-transformers is not installed. Run: pip install sentence-transformers"
+        ) from exc
+
+    try:
+        import faiss  # noqa: F401
+    except ImportError as exc:
+        raise RuntimeError("faiss-cpu is not installed. Run: pip install faiss-cpu") from exc
+
+    model = SentenceTransformer(MODEL_NAME)
+    dataset = load_dataset(config.dataset_path)
+    records = build_embedding_records(dataset)
+    index, records = get_or_build_index(
+        records,
+        model,
+        config.index_path,
+        config.records_path,
+    )
+    return progressive_screen_chunks(chunks, model, index, records, config)

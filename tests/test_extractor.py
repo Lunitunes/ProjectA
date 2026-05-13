@@ -21,10 +21,9 @@ RAIN_CHUNK = {
 def test_returns_all_required_fields():
     entry = extract_entry(FLOOD_CHUNK, "test.txt", 1)
     required = [
-        "id", "raw_text", "standardized_statement", "location",
-        "knowledge_type", "category", "context_of_use",
-        "action_taken", "exceptions", "confidence_level",
-        "cultural_notes", "source", "keywords",
+        "id", "raw_text", "semantic_facts", "location",
+        "knowledge_type", "category", "exceptions", "confidence_level",
+        "confidence_note", "source", "keywords",
     ]
     for field in required:
         assert field in entry, f"missing field: {field}"
@@ -37,7 +36,7 @@ def test_id_format():
 
 def test_id_sequential():
     e1 = extract_entry(FLOOD_CHUNK, "doc.txt", 1)
-    e2 = extract_entry(RAIN_CHUNK,  "doc.txt", 2)
+    e2 = extract_entry(RAIN_CHUNK, "doc.txt", 2)
     assert e1["id"] == "MK-CL-001"
     assert e2["id"] == "MK-CL-002"
 
@@ -59,9 +58,7 @@ def test_flood_chunk_category():
 
 def test_confidence_level_format():
     entry = extract_entry(FLOOD_CHUNK, "test.txt", 1)
-    conf = entry["confidence_level"]
-    assert conf.startswith(("High — ", "Medium — ", "Low — ")), \
-        f"unexpected format: {conf!r}"
+    assert entry["confidence_level"] in ("High", "Medium", "Low")
 
 
 def test_source_has_required_keys():
@@ -70,13 +67,11 @@ def test_source_has_required_keys():
     assert isinstance(src, dict)
     assert "citation" in src
     assert "page" in src
-    assert "location" in src
 
 
 def test_source_fallbacks_used_when_no_metadata():
     entry = extract_entry(FLOOD_CHUNK, "doc.txt", 1)
     assert entry["source"]["page"] == "page not available"
-    assert entry["source"]["location"] == "not documented in source"
 
 
 def test_keywords_length():
@@ -86,12 +81,13 @@ def test_keywords_length():
     assert 4 <= len(kw) <= 6
 
 
-def test_action_taken_is_list_when_observe_and_respond():
+def test_semantic_facts_is_list():
     entry = extract_entry(RAIN_CHUNK, "test.txt", 1)
-    assert isinstance(entry["action_taken"], list)
+    assert isinstance(entry["semantic_facts"], list)
+    assert entry["semantic_facts"]
 
 
-def test_not_applicable_when_no_observe_and_respond():
+def test_exceptions_empty_when_not_supported():
     chunk = {
         "chunk_index": 5,
         "text": (
@@ -100,9 +96,7 @@ def test_not_applicable_when_no_observe_and_respond():
         ),
     }
     entry = extract_entry(chunk, "test.txt", 1)
-    if entry["context_of_use"] == "not_applicable":
-        assert entry["action_taken"] == "not_applicable"
-        assert entry["exceptions"] == "not_applicable"
+    assert entry["exceptions"] == ""
 
 
 def test_no_old_fields_present():
@@ -112,53 +106,30 @@ def test_no_old_fields_present():
     assert "confidence" not in entry
     assert "tacit_knowledge" not in entry
     assert "community" not in entry
+    assert "standardized_statement" not in entry
+    assert "context_of_use" not in entry
+    assert "action_taken" not in entry
 
 
-# ---------------------------------------------------------------------------
-# Improved observe-and-respond detection
-# ---------------------------------------------------------------------------
+def test_candidate_uses_anchor_text_not_context_text():
+    chunk = {
+        "candidate_id": "c001::cand001",
+        "text": "Anchor fallback should not be needed.",
+        "anchor_text": "Mandi farmers plant crops after the first monsoon rains arrive.",
+        "context_text": "This context sentence mentions unrelated household demographics.",
+        "page": "4",
+        "source_document": "sample.pdf",
+    }
+    entry = extract_entry(chunk, "sample.pdf", 1)
+    assert entry["raw_text"] == chunk["anchor_text"]
+    assert entry["source"]["page"] == "4"
 
-def test_observe_and_respond_via_env_trigger_and_action():
-    # No explicit observe/indicator word — but has environmental trigger + action
+
+def test_context_can_supply_supported_exception():
     chunk = {
         "chunk_index": 0,
-        "text": (
-            "Mandi farmers plant crops after the first monsoon rains arrive "
-            "in the region, timing their sowing with seasonal rainfall patterns."
-        ),
+        "text": "Garo farmers protect tilla slopes with hedges.",
+        "context_text": "Garos are increasingly landless and losing access to traditional land.",
     }
     entry = extract_entry(chunk, "test.txt", 1)
-    assert entry["context_of_use"] != "not_applicable", (
-        "Expected observe-and-respond to be detected via env trigger + action"
-    )
-    assert isinstance(entry["action_taken"], list)
-    assert isinstance(entry["exceptions"], list)
-
-
-def test_observe_and_respond_via_flood_and_adaptation():
-    chunk = {
-        "chunk_index": 0,
-        "text": (
-            "When flooding occurs, Garo farmers move their crops to elevated land "
-            "to prevent harvest loss during prolonged inundation periods."
-        ),
-    }
-    entry = extract_entry(chunk, "test.txt", 1)
-    assert entry["context_of_use"] != "not_applicable"
-    assert isinstance(entry["action_taken"], list)
-
-
-def test_observe_and_respond_false_for_community_background():
-    # Pure background text with no env trigger or action
-    chunk = {
-        "chunk_index": 0,
-        "text": (
-            "The Garo community is one of the indigenous ethnic groups "
-            "residing in the Netrokona district of Bangladesh."
-        ),
-    }
-    entry = extract_entry(chunk, "test.txt", 1)
-    # No env trigger and no action → should be not_applicable
-    if entry["context_of_use"] == "not_applicable":
-        assert entry["action_taken"] == "not_applicable"
-        assert entry["exceptions"] == "not_applicable"
+    assert "land access" in entry["exceptions"]

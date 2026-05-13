@@ -21,13 +21,12 @@ ALLOWED_CATEGORIES = {
 }
 
 REQUIRED_FIELDS = [
-    "id", "raw_text", "standardized_statement", "location",
-    "knowledge_type", "category", "context_of_use",
-    "action_taken", "exceptions", "confidence_level",
-    "cultural_notes", "source", "keywords",
+    "id", "raw_text", "semantic_facts", "location",
+    "knowledge_type", "category", "exceptions", "confidence_level",
+    "confidence_note", "source", "keywords",
 ]
 
-_CONF_PATTERN = re.compile(r"^(High|Medium|Low) — .+")
+_CONF_PATTERN = re.compile(r"^(High|Medium|Low)(?:\s+.+)?$")
 
 
 def validate_entry(entry: dict) -> list[dict]:
@@ -62,13 +61,22 @@ def validate_entry(entry: dict) -> list[dict]:
             validation_errors.append({
                 "entry_id": entry_id,
                 "field": "confidence_level",
-                "error": "must match 'High|Medium|Low — reason'",
+                "error": "must be High, Medium, or Low",
             })
 
-    if "standardized_statement" in entry and not str(entry["standardized_statement"]).strip():
+    if "semantic_facts" in entry:
+        facts = entry["semantic_facts"]
+        if not isinstance(facts, list) or not facts or not all(str(f).strip() for f in facts):
+            validation_errors.append({
+                "entry_id": entry_id,
+                "field": "semantic_facts",
+                "error": "must be a non-empty list of text facts",
+            })
+
+    if "confidence_note" in entry and not str(entry["confidence_note"]).strip():
         validation_errors.append({
             "entry_id": entry_id,
-            "field": "standardized_statement",
+            "field": "confidence_note",
             "error": "empty",
         })
 
@@ -81,7 +89,7 @@ def validate_entry(entry: dict) -> list[dict]:
                 "error": "must be an object",
             })
         else:
-            for source_field in ("citation", "page", "location"):
+            for source_field in ("citation", "page"):
                 if source_field not in source:
                     validation_errors.append({
                         "entry_id": entry_id,
@@ -101,7 +109,7 @@ def validate_entry(entry: dict) -> list[dict]:
             validation_errors.append({
                 "entry_id": entry_id,
                 "field": "keywords",
-                "error": f"must have 4–6 items, got {len(keywords)}",
+                "error": f"must have 4-6 items, got {len(keywords)}",
             })
 
     return validation_errors

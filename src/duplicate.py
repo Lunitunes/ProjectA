@@ -20,8 +20,8 @@ def find_duplicates(entries: list[dict], threshold: float = 0.7) -> list[dict]:
         for second_index in range(first_index + 1, len(entries)):
             second_entry = entries[second_index]
             similarity_score = _jaccard(
-                first_entry["standardized_statement"],
-                second_entry["standardized_statement"],
+                _entry_text(first_entry),
+                _entry_text(second_entry),
             )
             if similarity_score >= threshold:
                 duplicate_candidates.append({
@@ -31,3 +31,11 @@ def find_duplicates(entries: list[dict], threshold: float = 0.7) -> list[dict]:
                     "method":           "jaccard",
                 })
     return duplicate_candidates
+
+
+def _entry_text(entry: dict) -> str:
+    if entry.get("standardized_statement"):
+        return entry["standardized_statement"]
+    if entry.get("semantic_facts"):
+        return " ".join(entry["semantic_facts"])
+    return entry.get("raw_text", "")

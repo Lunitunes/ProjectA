@@ -132,39 +132,52 @@ def test_embedding_filter_rejects_low_relevance_before_extraction(tmp_path, monk
         ),
     )
 
-    def fake_screen_chunks_for_pipeline(chunks, config):
+    def fake_progressive_screen_chunks_for_pipeline(chunks, config):
         assert len(chunks) == 2
         return [
             {
-                "chunk_id": chunks[0]["chunk_id"],
-                "best_score": 0.81,
-                "probable_relevance": "high",
-                "suggested_action": "send_to_extraction",
-                "top_matches": [],
+                "status": "candidate",
+                "filter_type": "progressive_anchor_context",
+                "source_chunk_id": chunks[0]["chunk_id"],
+                "candidate_id": f"{chunks[0]['chunk_id']}::cand001",
+                "source_document": chunks[0]["source_document"],
+                "page": chunks[0]["page"],
+                "file_type": chunks[0]["file_type"],
+                "paragraph_screen": {"best_score": 0.81, "threshold": 0.55, "top_matches": []},
+                "anchor_sentence_ids": ["s001"],
+                "context_sentence_ids": [],
+                "anchor_text": chunks[0]["text"],
+                "context_text": chunks[0]["text"],
+                "best_anchor_score": 0.81,
+                "anchor_top_matches": [],
+                "notes": [],
             },
+        ], [
             {
+                "status": "rejected",
+                "filter_type": "progressive_anchor_context",
+                "reason": "Below paragraph triage threshold",
+                "failed_checks": ["low_paragraph_relevance"],
                 "chunk_id": chunks[1]["chunk_id"],
-                "best_score": 0.12,
-                "probable_relevance": "low",
-                "suggested_action": "manual_review_or_reject",
-                "top_matches": [],
+                "source_document": chunks[1]["source_document"],
+                "page": chunks[1]["page"],
+                "file_type": chunks[1]["file_type"],
+                "paragraph_best_score": 0.12,
+                "paragraph_threshold": 0.55,
+                "raw_text_preview": chunks[1]["text"],
             },
         ], {
-            "total_chunks": 2,
-            "high_relevance": 1,
-            "possible_relevance": 0,
-            "low_relevance": 1,
-            "passed_to_extraction": 1,
-            "rejected_before_extraction": 1,
-            "model": "test-model",
-            "top_k": 5,
-            "thresholds": {"high": 0.70, "possible": 0.55},
-            "min_relevance_for_extraction": "possible",
+            "filter_type": "progressive_anchor_context",
+            "paragraph_triage_threshold": 0.55,
+            "sentence_anchor_threshold": 0.58,
+            "input_paragraphs": 2,
+            "rejected_chunks": 1,
+            "candidate_mini_chunks_created": 1,
         }
 
     monkeypatch.setattr(
-        "src.pipeline.screen_chunks_for_pipeline",
-        fake_screen_chunks_for_pipeline,
+        "src.pipeline.progressive_screen_chunks_for_pipeline",
+        fake_progressive_screen_chunks_for_pipeline,
     )
 
     summary = run_pipeline(
@@ -179,14 +192,14 @@ def test_embedding_filter_rejects_low_relevance_before_extraction(tmp_path, monk
     assert summary["embedding_rejected"] == 1
 
     rejected = json.loads((tmp_path / "out" / "rejected_chunks.json").read_text(encoding="utf-8"))
-    assert rejected[0]["failed_checks"] == ["low_embedding_relevance"]
-    assert rejected[0]["reason"] == "Low transformer relevance to grounding dataset"
-    assert rejected[0]["embedding_screen"]["best_score"] == 0.12
+    assert rejected[0]["failed_checks"] == ["low_paragraph_relevance"]
+    assert rejected[0]["reason"] == "Below paragraph triage threshold"
+    assert rejected[0]["paragraph_best_score"] == 0.12
 
     screening_summary = json.loads(
         (tmp_path / "out" / "embedding_screening_summary.json").read_text(encoding="utf-8")
     )
-    assert screening_summary["rejected_before_extraction"] == 1
+    assert screening_summary["rejected_chunks"] == 1
 
 
 def test_reference_continuation_uses_reference_reason(tmp_path):
@@ -239,14 +252,16 @@ def test_stage_debug_folders_are_produced(tmp_path):
         "02_structural_prefilter/accepted_chunks.json",
         "02_structural_prefilter/rejected_chunks.json",
         "03_embedding_screen/stage_summary.json",
-        "04_extraction/extracted_entries.json",
-        "05_validation/accepted_entries.json",
-        "05_validation/validation_errors.json",
-        "06_deduplication/duplicate_candidates.json",
-        "07_reports/final_accepted_entries.json",
-        "07_reports/final_rejected_chunks.json",
-        "07_reports/extraction_report.md",
-        "07_reports/performance_report.json",
+        "04_anchor_context/stage_summary.json",
+        "05_candidate_comparison/stage_summary.json",
+        "06_llm_extraction/extracted_entries.json",
+        "07_validation/accepted_entries.json",
+        "07_validation/validation_errors.json",
+        "08_deduplication/duplicate_candidates.json",
+        "09_reports/final_accepted_entries.json",
+        "09_reports/final_rejected_chunks.json",
+        "09_reports/extraction_report.md",
+        "09_reports/performance_report.json",
     ]
     for name in expected_stage_files:
         assert (out / name).exists(), f"Missing stage output file: {name}"

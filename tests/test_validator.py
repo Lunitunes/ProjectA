@@ -1,21 +1,20 @@
 from src.validator import validate_entry
 
 VALID_ENTRY = {
-    "id":                     "MK-CL-001",
-    "raw_text":               "Mandi farmers observe soil colour before selecting a planting site.",
-    "standardized_statement": "Mandi farmers observe soil colour before selecting a planting site.",
-    "location":               "not documented in source",
-    "knowledge_type":         "Traditional environmental observations",
-    "category":               "Soil Assessment",
-    "context_of_use":         "not_applicable",
-    "action_taken":           "not_applicable",
-    "exceptions":             "not_applicable",
-    "confidence_level":       "High — consistent with traditional practice reported across generations",
-    "cultural_notes":         "Cultural transmission not documented in source.",
+    "id": "MK-CL-001",
+    "raw_text": "Mandi farmers observe soil colour before selecting a planting site.",
+    "semantic_facts": [
+        "Mandi farmers observe soil colour before selecting a planting site."
+    ],
+    "location": "not documented in source",
+    "knowledge_type": "Traditional environmental observations",
+    "category": "Soil Assessment",
+    "exceptions": "",
+    "confidence_level": "High",
+    "confidence_note": "stated as a consistent practice in the source text",
     "source": {
         "citation": "sample.txt",
-        "page":     "page not available",
-        "location": "not documented in source",
+        "page": "page not available",
     },
     "keywords": ["soil", "farming", "traditional", "observation"],
 }
@@ -43,22 +42,28 @@ def test_invalid_category():
     assert any(e["field"] == "category" for e in errors)
 
 
-def test_confidence_level_must_include_reason():
-    entry = {**VALID_ENTRY, "confidence_level": "High"}
+def test_confidence_level_must_be_known_level():
+    entry = {**VALID_ENTRY, "confidence_level": "Very High"}
     errors = validate_entry(entry)
     assert any(e["field"] == "confidence_level" for e in errors)
 
 
 def test_confidence_level_valid_formats():
     for level in ("High", "Medium", "Low"):
-        entry = {**VALID_ENTRY, "confidence_level": f"{level} — some reason here"}
+        entry = {**VALID_ENTRY, "confidence_level": level}
         assert validate_entry(entry) == [], f"Should accept: {level}"
 
 
-def test_empty_standardized_statement_is_invalid():
-    entry = {**VALID_ENTRY, "standardized_statement": "   "}
+def test_empty_semantic_facts_is_invalid():
+    entry = {**VALID_ENTRY, "semantic_facts": []}
     errors = validate_entry(entry)
-    assert any(e["field"] == "standardized_statement" for e in errors)
+    assert any(e["field"] == "semantic_facts" for e in errors)
+
+
+def test_empty_confidence_note_is_invalid():
+    entry = {**VALID_ENTRY, "confidence_note": "   "}
+    errors = validate_entry(entry)
+    assert any(e["field"] == "confidence_note" for e in errors)
 
 
 def test_source_must_be_dict():
@@ -68,9 +73,9 @@ def test_source_must_be_dict():
 
 
 def test_source_missing_subfield():
-    entry = {**VALID_ENTRY, "source": {"citation": "x", "page": "y"}}
+    entry = {**VALID_ENTRY, "source": {"citation": "x"}}
     errors = validate_entry(entry)
-    assert any("source.location" in e["field"] for e in errors)
+    assert any("source.page" in e["field"] for e in errors)
 
 
 def test_keywords_must_have_4_to_6_items():
