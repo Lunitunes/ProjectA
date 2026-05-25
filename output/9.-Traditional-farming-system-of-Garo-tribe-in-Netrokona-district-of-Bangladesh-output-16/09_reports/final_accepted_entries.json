@@ -1,0 +1,380 @@
+[
+  {
+    "id": "MK-CL-001",
+    "raw_text": "Traditional farming system of Garo tribe in Netrokona district of Bangladesh M.",
+    "semantic_facts": [
+      "Garo farmers meet nearly all daily necessities from their own production"
+    ],
+    "location": "Netrokona district, Bangladesh",
+    "knowledge_type": "Traditional environmental observations",
+    "category": "Plant Use",
+    "exceptions": "",
+    "confidence_level": "Medium",
+    "confidence_note": "Based on comparison hints and suggested category/knowledge type",
+    "source": {
+      "citation": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf",
+      "page": "1"
+    },
+    "keywords": [
+      "Garo farmers",
+      "traditional farming system",
+      "Netrokona district",
+      "Bangladesh"
+    ]
+  },
+  {
+    "id": "MK-CL-002",
+    "raw_text": "This article explores the indigenous knowledge of traditional farming system of Garos on plain land, homestead and forestland with the objective of assessing its role in conserving the natural resources.",
+    "semantic_facts": [
+      "Garo farmers use plough cultivation on plain land for rice transplanting"
+    ],
+    "location": "Fulbari and Nollapara villages",
+    "knowledge_type": "Traditional environmental observations",
+    "category": "Farming Adaptation",
+    "exceptions": "",
+    "confidence_level": "High",
+    "confidence_note": "Based on comparison hints with high confidence score",
+    "source": {
+      "citation": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf",
+      "page": "1"
+    },
+    "keywords": [
+      "Garo tribe",
+      "traditional farming system",
+      "plain land",
+      "homestead",
+      "forestland"
+    ]
+  },
+  {
+    "id": "MK-CL-003",
+    "raw_text": "We found that Garo tribe applied their indigenous knowledge on plain land and homestead management.",
+    "semantic_facts": [
+      "Garo tribe has indigenous knowledge of plain land and homestead management"
+    ],
+    "location": "Netrokona district of Bangladesh",
+    "knowledge_type": "Traditional environmental observations",
+    "category": "Plant Use",
+    "exceptions": "",
+    "confidence_level": "High",
+    "confidence_note": "Supported by top match with score 0.6457",
+    "source": {
+      "citation": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf",
+      "page": "1"
+    },
+    "keywords": [
+      "Garo tribe",
+      "indigenous knowledge",
+      "plain land management",
+      "homestead management"
+    ]
+  },
+  {
+    "id": "MK-CL-004",
+    "raw_text": "Keywords: Indigenous knowledge, farming system, agroforestry, Garo tribe.",
+    "semantic_facts": [
+      "Garo farmers meet nearly all daily necessities from their own production and collect fodder, fuelwood, timber, medicinal drugs, and agricultural implements directly from the forest."
+    ],
+    "location": "Netrokona district of Bangladesh",
+    "knowledge_type": "Traditional environmental observations",
+    "category": "Plant Use",
+    "exceptions": "",
+    "confidence_level": "High",
+    "confidence_note": "Based on comparison hints with high-ranking matches.",
+    "source": {
+      "citation": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf",
+      "page": "1"
+    },
+    "keywords": [
+      "Indigenous knowledge",
+      "farming system",
+      "agroforestry",
+      "Garo tribe"
+    ]
+  },
+  {
+    "id": "MK-CL-005",
+    "raw_text": "The main livelihood activities of Garos are agricultural practices in the plain land, homestead and in the forestland.",
+    "semantic_facts": [
+      "Agricultural practices are a main livelihood activity for Garos.",
+      "Garos practice agriculture in three types of land: plain land, homestead, and forestland."
+    ],
+    "location": "Garo region",
+    "knowledge_type": "Traditional environmental observations",
+    "category": "Plant Use",
+    "exceptions": "",
+    "confidence_level": "High",
+    "confidence_note": "Supported by comparison hints with high confidence scores.",
+    "source": {
+      "citation": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf",
+      "page": "2"
+    },
+    "keywords": [
+      "Garo",
+      "agriculture",
+      "plain land",
+      "homestead",
+      "forestland"
+    ]
+  },
+  {
+    "id": "MK-CL-006",
+    "raw_text": "But they managed their homesteads and forest land as agroforestry system namely agrosilvipastoral system and agrisilvicultural system respectively.",
+    "semantic_facts": [
+      "Garo people manage their homesteads and forest land using agroforestry systems"
+    ],
+    "location": "Netrokona district of Bangladesh",
+    "knowledge_type": "Traditional environmental observations",
+    "category": "Farming Adaptation",
+    "exceptions": "",
+    "confidence_level": "High",
+    "confidence_note": "Supported by top match with 0.6306 score",
+    "source": {
+      "citation": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf",
+      "page": "2"
+    },
+    "keywords": [
+      "Garo people",
+      "agroforestry systems",
+      "homesteads",
+      "forest land"
+    ]
+  },
+  {
+    "id": "MK-CL-007",
+    "raw_text": "Traditional farming system There are three types of farming system found in the study area practiced by Garo community namely plain land agricultural cultivation, homestead Agroforestry, and participatory Agroforestry.",
+    "semantic_facts": [
+      "Garo community practices three types of farming systems: plain land agricultural cultivation, homestead Agroforestry, and participatory Agroforestry."
+    ],
+    "location": "study area",
+    "knowledge_type": "Traditional environmental observations",
+    "category": "Farming Adaptation",
+    "exceptions": "",
+    "confidence_level": "Medium",
+    "confidence_note": "Based on comparison hints with similar knowledge claims in the database.",
+    "source": {
+      "citation": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf",
+      "page": "3"
+    },
+    "keywords": [
+      "Garo community",
+      "farming systems",
+      "plain land agricultural cultivation",
+      "homestead Agroforestry",
+      "participatory Agroforestry"
+    ]
+  },
+  {
+    "id": "MK-CL-008",
+    "raw_text": "Sometime the gentle slope between the tillas is used for growin g maize, groundnut, mustard by applying minimum tillage.",
+    "semantic_facts": [
+      "Garo farmers use gentle slopes between tilla hills for growing maize, groundnut, and mustard with minimum tillage."
+    ],
+    "location": "Netrokona district of Bangladesh",
+    "knowledge_type": "Agricultural adaptation strategies",
+    "category": "Farming Adaptation",
+    "exceptions": "",
+    "confidence_level": "High",
+    "confidence_note": "Supported by top match in comparison hints with score 0.6021",
+    "source": {
+      "citation": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf",
+      "page": "4"
+    },
+    "keywords": [
+      "Garo farmers",
+      "minimum tillage",
+      "maize",
+      "groundnut",
+      "mustard"
+    ]
+  },
+  {
+    "id": "MK-CL-009",
+    "raw_text": "The land is prepared for nursery bed by ploughing, watering and laddering and made it very soft and muddy.",
+    "semantic_facts": [
+      "Preparing the land for a nursery bed involves ploughing, watering, and laddering to make it soft and muddy."
+    ],
+    "location": "N/A",
+    "knowledge_type": "Agricultural adaptation strategies",
+    "category": "Farming Adaptation",
+    "exceptions": "",
+    "confidence_level": "High",
+    "confidence_note": "Based on comparison hints with high confidence score.",
+    "source": {
+      "citation": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf",
+      "page": "4"
+    },
+    "keywords": [
+      "nursery bed preparation",
+      "ploughing",
+      "watering",
+      "laddering"
+    ]
+  },
+  {
+    "id": "MK-CL-010",
+    "raw_text": "After 6 -7 days interval they dragged the seedbed for 2-3 days.",
+    "semantic_facts": [
+      "Drag seedbed after 6-7 days"
+    ],
+    "location": "Netrokona district of Bangladesh",
+    "knowledge_type": "Agricultural adaptation strategies",
+    "category": "Crop Timing",
+    "exceptions": "",
+    "confidence_level": "High",
+    "confidence_note": "Supported by top match with score 0.9221",
+    "source": {
+      "citation": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf",
+      "page": "4"
+    },
+    "keywords": [
+      "Garo tribe",
+      "Netrokona district",
+      "Bangladesh",
+      "seedbed",
+      "dragging"
+    ]
+  },
+  {
+    "id": "MK-CL-011",
+    "raw_text": "About 13% Boro crops are destroyed by the insects attack.",
+    "semantic_facts": [
+      "Boro crops are destroyed by insect attacks, with a reported 13% loss."
+    ],
+    "location": "Netrokona district of Bangladesh (Garo tribe region)",
+    "knowledge_type": "Traditional environmental observations",
+    "category": "Farming Adaptation",
+    "exceptions": "",
+    "confidence_level": "High",
+    "confidence_note": "Based on comparison hints and source information.",
+    "source": {
+      "citation": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf",
+      "page": "5"
+    },
+    "keywords": [
+      "Boro crops",
+      "insect attacks",
+      "Garo tribe",
+      "Netrokona district"
+    ]
+  },
+  {
+    "id": "MK-CL-012",
+    "raw_text": "Sometimes insecticides are applied for the removal of the pests and insects.",
+    "semantic_facts": [
+      "Insecticides are sometimes used to remove pests and insects."
+    ],
+    "location": "Netrokona district, Bangladesh (implied by context)",
+    "knowledge_type": "Traditional environmental observations",
+    "category": "Farming Adaptation",
+    "exceptions": "",
+    "confidence_level": "Medium",
+    "confidence_note": "Based on comparison with top matches and suggested category/knowledge type.",
+    "source": {
+      "citation": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf",
+      "page": "5"
+    },
+    "keywords": [
+      "insecticides",
+      "pests",
+      "insects",
+      "farming adaptation"
+    ]
+  },
+  {
+    "id": "MK-CL-013",
+    "raw_text": "They broadcast or put the seeds in a certain place and watering.",
+    "semantic_facts": [
+      "Garo farmers plant seeds by broadcasting or placing them in a specific location, followed by watering."
+    ],
+    "location": "Netrokona district of Bangladesh",
+    "knowledge_type": "Agricultural adaptation strategies",
+    "category": "Crop Timing",
+    "exceptions": "",
+    "confidence_level": "Medium",
+    "confidence_note": "Based on comparison with similar knowledge from other sources.",
+    "source": {
+      "citation": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf",
+      "page": "5"
+    },
+    "keywords": [
+      "Garo",
+      "farming",
+      "seeds",
+      "watering",
+      "crop timing"
+    ]
+  },
+  {
+    "id": "MK-CL-014",
+    "raw_text": "Most of them use cow dung and ash as manure, no chemical fertilizer was reported to use.",
+    "semantic_facts": [
+      "Cow dung and ash are used as manure.",
+      "No chemical fertilizers are used."
+    ],
+    "location": "Garo tribe in Netrokona district of Bangladesh",
+    "knowledge_type": "Agricultural adaptation strategies",
+    "category": "Farming Adaptation",
+    "exceptions": "",
+    "confidence_level": "High",
+    "confidence_note": "Based on comparison hints and top matches.",
+    "source": {
+      "citation": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf",
+      "page": "6"
+    },
+    "keywords": [
+      "cow dung",
+      "ash",
+      "manure",
+      "chemical fertilizers"
+    ]
+  },
+  {
+    "id": "MK-CL-015",
+    "raw_text": "When they heard somewhat metallic sounds, they confirmed about the maturity of the plants.",
+    "semantic_facts": [
+      "The Garo farmers check tree maturity by striking them with a dao and listening for a metallic sound."
+    ],
+    "location": "Netrokona district of Bangladesh",
+    "knowledge_type": "Local indicators of climate variability",
+    "category": "Seasonal Observation",
+    "exceptions": "",
+    "confidence_level": "Medium",
+    "confidence_note": "Based on comparison with similar knowledge claims in the database.",
+    "source": {
+      "citation": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf",
+      "page": "6"
+    },
+    "keywords": [
+      "Garo farmers",
+      "tree maturity",
+      "dao",
+      "metallic sound"
+    ]
+  },
+  {
+    "id": "MK-CL-016",
+    "raw_text": "Sattar (1998) assed the scientific basis of the reason that trees has lesser chance of attach by the fungus and insects during winter season due to low temperature and humidity.",
+    "semantic_facts": [
+      "Trees have a lower chance of fungal and insect attack during winter due to low temperature and humidity."
+    ],
+    "location": "Durgapur tract",
+    "knowledge_type": "Seasonal forecasting practices",
+    "category": "Crop Timing",
+    "exceptions": "",
+    "confidence_level": "High",
+    "confidence_note": "Supported by multiple sources (Uddin et al., 2017; Uddin et al., 2017)",
+    "source": {
+      "citation": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf",
+      "page": "6"
+    },
+    "keywords": [
+      "Trees",
+      "Fungus",
+      "Insects",
+      "Winter",
+      "Temperature",
+      "Humidity"
+    ]
+  }
+]

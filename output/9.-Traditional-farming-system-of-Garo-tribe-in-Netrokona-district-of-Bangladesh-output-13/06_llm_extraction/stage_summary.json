@@ -1,0 +1,7 @@
+{
+  "stage": "llm_extraction",
+  "input_chunks": 23,
+  "extracted_entries": 23,
+  "accepted_records": 23,
+  "rejected_records": 0
+}

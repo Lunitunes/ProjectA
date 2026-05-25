@@ -1,0 +1,307 @@
+[
+  {
+    "entry_id": "MK-CL-003",
+    "field": "keywords",
+    "error": "must have 4-6 items, got 3"
+  },
+  {
+    "entry_id": "MK-CL-004",
+    "field": "keywords",
+    "error": "must have 4-6 items, got 3"
+  },
+  {
+    "entry_id": "MK-CL-004",
+    "field": "keywords",
+    "error": "must have 4-6 items, got 3"
+  },
+  {
+    "entry_id": "MK-CL-005",
+    "field": "keywords",
+    "error": "missing field"
+  },
+  {
+    "entry_id": "MK-CL-006",
+    "field": "keywords",
+    "error": "must have 4-6 items, got 3"
+  },
+  {
+    "entry_id": "MK-CL-007",
+    "field": "keywords",
+    "error": "missing field"
+  },
+  {
+    "entry_id": "MK-CL-007",
+    "field": "knowledge_type",
+    "error": "invalid value 'Traditional farming practices'"
+  },
+  {
+    "entry_id": "MK-CL-007",
+    "field": "knowledge_type",
+    "error": "invalid value 'Demographic information'"
+  },
+  {
+    "entry_id": "MK-CL-007",
+    "field": "category",
+    "error": "invalid value 'Population and Settlement'"
+  },
+  {
+    "entry_id": "MK-CL-007",
+    "field": "keywords",
+    "error": "must have 4-6 items, got 2"
+  },
+  {
+    "entry_id": "MK-CL-007",
+    "field": "knowledge_type",
+    "error": "invalid value 'Community demographics'"
+  },
+  {
+    "entry_id": "MK-CL-007",
+    "field": "category",
+    "error": "invalid value 'Demographics'"
+  },
+  {
+    "entry_id": "MK-CL-007",
+    "field": "confidence_note",
+    "error": "empty"
+  },
+  {
+    "entry_id": "MK-CL-007",
+    "field": "keywords",
+    "error": "must have 4-6 items, got 3"
+  },
+  {
+    "entry_id": "MK-CL-008",
+    "field": "keywords",
+    "error": "missing field"
+  },
+  {
+    "entry_id": "MK-CL-009",
+    "field": "keywords",
+    "error": "missing field"
+  },
+  {
+    "entry_id": "MK-CL-009",
+    "field": "keywords",
+    "error": "missing field"
+  },
+  {
+    "entry_id": "MK-CL-009",
+    "field": "keywords",
+    "error": "must have 4-6 items, got 3"
+  },
+  {
+    "entry_id": "MK-CL-010",
+    "field": "keywords",
+    "error": "must have 4-6 items, got 3"
+  },
+  {
+    "entry_id": "MK-CL-010",
+    "field": "keywords",
+    "error": "must have 4-6 items, got 3"
+  },
+  {
+    "entry_id": "MK-CL-010",
+    "field": "keywords",
+    "error": "missing field"
+  },
+  {
+    "entry_id": "MK-CL-010",
+    "field": "keywords",
+    "error": "must have 4-6 items, got 3"
+  },
+  {
+    "entry_id": "MK-CL-010",
+    "field": "keywords",
+    "error": "must have 4-6 items, got 3"
+  },
+  {
+    "entry_id": "MK-CL-011",
+    "field": "keywords",
+    "error": "missing field"
+  },
+  {
+    "entry_id": "MK-CL-011",
+    "field": "keywords",
+    "error": "must have 4-6 items, got 3"
+  },
+  {
+    "entry_id": "MK-CL-011",
+    "field": "keywords",
+    "error": "missing field"
+  },
+  {
+    "entry_id": "MK-CL-011",
+    "field": "keywords",
+    "error": "missing field"
+  },
+  {
+    "entry_id": "MK-CL-011",
+    "field": "confidence_note",
+    "error": "empty"
+  },
+  {
+    "entry_id": "MK-CL-011",
+    "field": "keywords",
+    "error": "must have 4-6 items, got 3"
+  },
+  {
+    "entry_id": "MK-CL-011",
+    "field": "confidence_note",
+    "error": "empty"
+  },
+  {
+    "entry_id": "MK-CL-011",
+    "field": "keywords",
+    "error": "must have 4-6 items, got 3"
+  },
+  {
+    "entry_id": "MK-CL-011",
+    "field": "knowledge_type",
+    "error": "invalid value 'Agricultural practices'"
+  },
+  {
+    "entry_id": "MK-CL-011",
+    "field": "category",
+    "error": "invalid value 'Farming Practices'"
+  },
+  {
+    "entry_id": "MK-CL-011",
+    "field": "confidence_note",
+    "error": "empty"
+  },
+  {
+    "entry_id": "MK-CL-011",
+    "field": "keywords",
+    "error": "must have 4-6 items, got 3"
+  },
+  {
+    "entry_id": "MK-CL-013",
+    "field": "keywords",
+    "error": "missing field"
+  },
+  {
+    "entry_id": "MK-CL-013",
+    "field": "keywords",
+    "error": "must have 4-6 items, got 3"
+  },
+  {
+    "entry_id": "MK-CL-013",
+    "field": "keywords",
+    "error": "must have 4-6 items, got 3"
+  },
+  {
+    "entry_id": "MK-CL-013",
+    "field": "keywords",
+    "error": "must have 4-6 items, got 3"
+  },
+  {
+    "entry_id": "MK-CL-013",
+    "field": "category",
+    "error": "invalid value 'Farming Practices'"
+  },
+  {
+    "entry_id": "MK-CL-013",
+    "field": "keywords",
+    "error": "must have 4-6 items, got 3"
+  },
+  {
+    "entry_id": "MK-CL-013",
+    "field": "confidence_note",
+    "error": "empty"
+  },
+  {
+    "entry_id": "MK-CL-014",
+    "field": "keywords",
+    "error": "missing field"
+  },
+  {
+    "entry_id": "MK-CL-014",
+    "field": "keywords",
+    "error": "must have 4-6 items, got 3"
+  },
+  {
+    "entry_id": "MK-CL-014",
+    "field": "keywords",
+    "error": "must have 4-6 items, got 3"
+  },
+  {
+    "entry_id": "MK-CL-014",
+    "field": "keywords",
+    "error": "must have 4-6 items, got 3"
+  },
+  {
+    "entry_id": "MK-CL-014",
+    "field": "keywords",
+    "error": "must have 4-6 items, got 3"
+  },
+  {
+    "entry_id": "MK-CL-014",
+    "field": "keywords",
+    "error": "must have 4-6 items, got 3"
+  },
+  {
+    "entry_id": "MK-CL-014",
+    "field": "keywords",
+    "error": "must have 4-6 items, got 3"
+  },
+  {
+    "entry_id": "MK-CL-014",
+    "field": "keywords",
+    "error": "must have 4-6 items, got 3"
+  },
+  {
+    "entry_id": "MK-CL-014",
+    "field": "keywords",
+    "error": "must have 4-6 items, got 3"
+  },
+  {
+    "entry_id": "MK-CL-014",
+    "field": "keywords",
+    "error": "must have 4-6 items, got 3"
+  },
+  {
+    "entry_id": "MK-CL-015",
+    "field": "keywords",
+    "error": "must have 4-6 items, got 3"
+  },
+  {
+    "entry_id": "MK-CL-016",
+    "field": "keywords",
+    "error": "missing field"
+  },
+  {
+    "entry_id": "MK-CL-017",
+    "field": "keywords",
+    "error": "missing field"
+  },
+  {
+    "entry_id": "MK-CL-017",
+    "field": "keywords",
+    "error": "must have 4-6 items, got 3"
+  },
+  {
+    "entry_id": "MK-CL-017",
+    "field": "keywords",
+    "error": "must have 4-6 items, got 3"
+  },
+  {
+    "entry_id": "MK-CL-017",
+    "field": "keywords",
+    "error": "must have 4-6 items, got 3"
+  },
+  {
+    "entry_id": "MK-CL-017",
+    "field": "keywords",
+    "error": "missing field"
+  },
+  {
+    "entry_id": "MK-CL-017",
+    "field": "knowledge_type",
+    "error": "invalid value 'Recommendation'"
+  },
+  {
+    "entry_id": "MK-CL-017",
+    "field": "category",
+    "error": "invalid value 'Environmental Conservation'"
+  }
+]

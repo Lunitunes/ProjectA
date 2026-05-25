@@ -1,0 +1,22 @@
+{
+  "filter_type": "progressive_anchor_context",
+  "paragraph_triage_threshold": 0.55,
+  "sentence_anchor_threshold": 0.58,
+  "input_paragraphs": 21,
+  "paragraphs_rejected_junk": 0,
+  "paragraphs_embedded": 21,
+  "paragraphs_below_triage_threshold": 5,
+  "paragraphs_sent_to_sentence_filter": 16,
+  "sentences_detected": 158,
+  "sentences_embedded": 145,
+  "sentences_skipped_noise": 13,
+  "anchor_sentences_found": 63,
+  "candidate_mini_chunks_created": 23,
+  "rejected_chunks": 5,
+  "average_paragraph_score": 0.6384,
+  "average_anchor_score": 0.7062,
+  "estimated_original_text_chars": 19018,
+  "estimated_candidate_text_chars": 10048,
+  "estimated_text_reduction_ratio": 0.4717,
+  "runtime_seconds": 0.5733
+}

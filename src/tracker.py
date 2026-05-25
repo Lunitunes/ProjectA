@@ -29,7 +29,8 @@ class PerformanceTracker:
     """Track runtime and optional process metrics for one pipeline run."""
 
     _STAGES = (
-        "ingestion", "chunking", "prefilter", "embedding_screening",
+        "ingestion", "chunking", "prefilter",
+        "paragraph_screen", "anchor_context", "candidate_comparison",
         "extraction", "validation", "deduplication", "reporting",
     )
 
@@ -103,16 +104,15 @@ class PerformanceTracker:
             "validation_errors":      validation_errors,
             "ingestion_warnings":     ingestion_warnings,
             "stage_timings": {
-                "ingestion_seconds":    round(self._timers["ingestion"].elapsed, 4),
-                "chunking_seconds":     round(self._timers["chunking"].elapsed, 4),
-                "prefilter_seconds":    round(self._timers["prefilter"].elapsed, 4),
-                "embedding_screening_seconds": round(
-                    self._timers["embedding_screening"].elapsed,
-                    4,
-                ),
-                "extraction_seconds":   round(self._timers["extraction"].elapsed, 4),
-                "validation_seconds":   round(self._timers["validation"].elapsed, 4),
-                "deduplication_seconds": round(self._timers["deduplication"].elapsed, 4),
-                "reporting_seconds":    round(self._timers["reporting"].elapsed, 4),
+                "ingestion_seconds":            round(self._timers["ingestion"].elapsed, 4),
+                "chunking_seconds":             round(self._timers["chunking"].elapsed, 4),
+                "prefilter_seconds":            round(self._timers["prefilter"].elapsed, 4),
+                "paragraph_screen_seconds":     round(self._timers["paragraph_screen"].elapsed, 4),
+                "anchor_context_seconds":       round(self._timers["anchor_context"].elapsed, 4),
+                "candidate_comparison_seconds": round(self._timers["candidate_comparison"].elapsed, 4),
+                "extraction_seconds":           round(self._timers["extraction"].elapsed, 4),
+                "validation_seconds":           round(self._timers["validation"].elapsed, 4),
+                "deduplication_seconds":        round(self._timers["deduplication"].elapsed, 4),
+                "reporting_seconds":            round(self._timers["reporting"].elapsed, 4),
             },
         }

@@ -1,0 +1,7 @@
+{
+  "stage": "transformer",
+  "input_candidates": 23,
+  "accepted_records": 23,
+  "rejected_records": 0,
+  "prompt_instruction": "Extract knowledge only from the anchor sentence(s). Use surrounding context only to clarify actor, location, crop, environmental meaning, or pronoun references. Do not create facts from context-only sentences unless they are also marked as anchors."
+}

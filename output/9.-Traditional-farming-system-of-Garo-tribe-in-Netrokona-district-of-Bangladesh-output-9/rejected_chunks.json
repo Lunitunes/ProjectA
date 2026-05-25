@@ -1,0 +1,453 @@
+[
+  {
+    "status": "rejected",
+    "reason": "References section / bibliographic material",
+    "failed_checks": [
+      "references_section"
+    ],
+    "chunk_id": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf:p8:c0001",
+    "source_document": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf",
+    "page": "8",
+    "file_type": "pdf",
+    "raw_text_preview": "References BBS (Bangladesh Bureau of Statistics), 1992. Bangladesh Population Cens us 1991, Zilla series: Bandarban. Ministry of planning, Government of the people’s Republics of Bangladesh, Dhaka, Bangladesh. De Wall, B. R. 1994. Using indigenous knowledge to improve agriculture and natural resource management. Human Organization. 53 (2): 123-131. Burling, R. 1997. The Strong Women of Modhupur. The University Press Limited, Dhaka1000, Bangladesh. 274p. Dwivedi A.P.1993. Forest : Non -Wood Resou",
+    "raw_text_truncated": true
+  },
+  {
+    "status": "rejected",
+    "reason": "References section / bibliographic material",
+    "failed_checks": [
+      "references_section"
+    ],
+    "chunk_id": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf:p9:c0000",
+    "source_document": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf",
+    "page": "9",
+    "file_type": "pdf",
+    "raw_text_preview": "Wisdom: Indigenous Knowledge and Practices in Bangladesh . N.A. Khan (ed), BARCIK, Dhaka, 2000, pp15-21. Oviedo, G. and Maffi, K. 2000. Towand a Biocultural Approach to Conserving the Deversity of life in the World’s Eco - regions. Indigenous and traditional peoples of the world and Ecoregion conservation. PP. 4 -32.WWF, Gland, Switzerland. Rashid H.E. 1991. Geograpry of Bangladesh. Un iversity Press Limited. Dhak-1000.FAO, 1988; Land Resources Appraisal Of Bangladesh for Agricultural Developmen",
+    "raw_text_truncated": true
+  },
+  {
+    "status": "rejected",
+    "reason": "Low transformer relevance to grounding dataset",
+    "failed_checks": [
+      "low_embedding_relevance"
+    ],
+    "chunk_id": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf:p1:c0002",
+    "source_document": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf",
+    "page": "1",
+    "file_type": "pdf",
+    "raw_text_preview": "Indigenous communities care much about their surrounding environment and employ a variety of systems and practices to deal with land resources, wild life plants and water etc. (Ovedeo, 2000). The Garo tribe have an ethnic identity are no exception. The latest record of ethnic groups in Bangladesh gives the number as 27 distributed in the various regions of Bangladesh (BBS, 1992). However, according to Khaleque (1995) the number of ethnic groups was 21. Garo is one of them. Khan (1998) reported t",
+    "raw_text_truncated": true,
+    "embedding_screen": {
+      "best_score": 0.5383,
+      "probable_relevance": "low",
+      "suggested_action": "manual_review_or_reject",
+      "top_matches": [
+        {
+          "rank": 1,
+          "embedding_id": "MK-NF-026__SF001",
+          "parent_id": "MK-NF-026",
+          "score": 0.5383,
+          "category": "Plant Use",
+          "knowledge_type": "Traditional environmental observations",
+          "matched_fact": "Garo farmers meet nearly all daily necessities from their own production and collect fodder, fuelwood, timber, medicinal drugs, and agricultural implements directly from the forest.",
+          "source": {
+            "citation": "Uddin MS, Ahmed R, Khan MFK, Khan MASA, Rahman MS (2017). Traditional farming system of Garo tribe in Netrokona district of Bangladesh. Journal of Agroforestry and Environment, Vol 1, Issue 1",
+            "page": "2"
+          }
+        },
+        {
+          "rank": 2,
+          "embedding_id": "MK-NF-001__SF001",
+          "parent_id": "MK-NF-001",
+          "score": 0.5028,
+          "category": "Farming Adaptation",
+          "knowledge_type": "Agricultural adaptation strategies",
+          "matched_fact": "Garo farmers use plain land for rain-fed Aman and Aus rice cultivation, and use gentle slopes between tilla hills for growing maize, groundnut, and mustard with minimum tillage.",
+          "source": {
+            "citation": "Uddin MS, Ahmed R, Khan MFK, Khan MASA, Rahman MS (2017). Traditional farming system of Garo tribe in Netrokona district of Bangladesh. Journal of Agroforestry and Environment, Vol 1, Issue 1",
+            "page": "4"
+          }
+        },
+        {
+          "rank": 3,
+          "embedding_id": "MK-MP-056__SF001",
+          "parent_id": "MK-MP-056",
+          "score": 0.4996,
+          "category": "Seasonal Observation",
+          "knowledge_type": "Local indicators of climate variability",
+          "matched_fact": "Before fifty years ago most Garo villages were surrounded by forest from each direction - females collected fuel, fodder and wild edibles from the nearby jungle within 0.5-1 km.",
+          "source": {
+            "citation": "Dey, S. (2004). Degrading Forest Environment and Local Garo Females in Modhupur Garh, Bangladesh. MPhil Thesis, Department of Geography and Environment, University of Dhaka.",
+            "page": "111-112"
+          }
+        },
+        {
+          "rank": 4,
+          "embedding_id": "MK-NF-025__SF001",
+          "parent_id": "MK-NF-025",
+          "score": 0.4835,
+          "category": "Farming Adaptation",
+          "knowledge_type": "Traditional environmental observations",
+          "matched_fact": "Garo farmers use plough cultivation on plain land for rice transplanting and manage homesteads and forestland as distinct agroforestry systems — agrosilvipastoral for homesteads and agrisilvicultural for forestland.",
+          "source": {
+            "citation": "Uddin MS, Ahmed R, Khan MFK, Khan MASA, Rahman MS (2017). Traditional farming system of Garo tribe in Netrokona district of Bangladesh. Journal of Agroforestry and Environment, Vol 1, Issue 1",
+            "page": "2"
+          }
+        },
+        {
+          "rank": 5,
+          "embedding_id": "MK-MP-058__SF007",
+          "parent_id": "MK-MP-058",
+          "score": 0.4829,
+          "category": "Farming Adaptation",
+          "knowledge_type": "Agricultural adaptation strategies",
+          "matched_fact": "The subsistence economic pattern of the Garo community is about to be extinct mainly due to destruction of the natural forest.",
+          "source": {
+            "citation": "Dey, S. (2004). Degrading Forest Environment and Local Garo Females in Modhupur Garh, Bangladesh. MPhil Thesis, Department of Geography and Environment, University of Dhaka.",
+            "page": "124-125"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "status": "rejected",
+    "reason": "Low transformer relevance to grounding dataset",
+    "failed_checks": [
+      "low_embedding_relevance"
+    ],
+    "chunk_id": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf:p2:c0001",
+    "source_document": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf",
+    "page": "2",
+    "file_type": "pdf",
+    "raw_text_preview": "We explored the techniques of traditional farming system of Garo tribe. The purpose of this study is to provide insights of the indigenous knowledge of Garos practiced on plain land, homestead and forest land management that would be useful to the agricultural department, relevant non -government organization, and forest department in the efforts to support their livelihoods. Material and Methods: The study was conducted in Durgapur upazila (sub-district) of Netrokona district, Bangladesh. Durga",
+    "raw_text_truncated": true,
+    "embedding_screen": {
+      "best_score": 0.5378,
+      "probable_relevance": "low",
+      "suggested_action": "manual_review_or_reject",
+      "top_matches": [
+        {
+          "rank": 1,
+          "embedding_id": "MK-NF-001__SF001",
+          "parent_id": "MK-NF-001",
+          "score": 0.5378,
+          "category": "Farming Adaptation",
+          "knowledge_type": "Agricultural adaptation strategies",
+          "matched_fact": "Garo farmers use plain land for rain-fed Aman and Aus rice cultivation, and use gentle slopes between tilla hills for growing maize, groundnut, and mustard with minimum tillage.",
+          "source": {
+            "citation": "Uddin MS, Ahmed R, Khan MFK, Khan MASA, Rahman MS (2017). Traditional farming system of Garo tribe in Netrokona district of Bangladesh. Journal of Agroforestry and Environment, Vol 1, Issue 1",
+            "page": "4"
+          }
+        },
+        {
+          "rank": 2,
+          "embedding_id": "MK-NF-025__SF001",
+          "parent_id": "MK-NF-025",
+          "score": 0.5033,
+          "category": "Farming Adaptation",
+          "knowledge_type": "Traditional environmental observations",
+          "matched_fact": "Garo farmers use plough cultivation on plain land for rice transplanting and manage homesteads and forestland as distinct agroforestry systems — agrosilvipastoral for homesteads and agrisilvicultural for forestland.",
+          "source": {
+            "citation": "Uddin MS, Ahmed R, Khan MFK, Khan MASA, Rahman MS (2017). Traditional farming system of Garo tribe in Netrokona district of Bangladesh. Journal of Agroforestry and Environment, Vol 1, Issue 1",
+            "page": "2"
+          }
+        },
+        {
+          "rank": 3,
+          "embedding_id": "MK-NF-002__SF001",
+          "parent_id": "MK-NF-002",
+          "score": 0.5005,
+          "category": "Flood Response",
+          "knowledge_type": "Agricultural adaptation strategies",
+          "matched_fact": "Garo farmers plant hedges around tilla slopes to protect the land and slow down water flow reaching the plain land below.",
+          "source": {
+            "citation": "Uddin MS, Ahmed R, Khan MFK, Khan MASA, Rahman MS (2017). Traditional farming system of Garo tribe in Netrokona district of Bangladesh. Journal of Agroforestry and Environment, Vol 1, Issue 1",
+            "page": "4"
+          }
+        },
+        {
+          "rank": 4,
+          "embedding_id": "MK-MP-056__SF003",
+          "parent_id": "MK-MP-056",
+          "score": 0.4908,
+          "category": "Seasonal Observation",
+          "knowledge_type": "Local indicators of climate variability",
+          "matched_fact": "In 1977 all 40 Garo villages of Modhupur Garh were within less than 1 km distance from the natural forest.",
+          "source": {
+            "citation": "Dey, S. (2004). Degrading Forest Environment and Local Garo Females in Modhupur Garh, Bangladesh. MPhil Thesis, Department of Geography and Environment, University of Dhaka.",
+            "page": "111-112"
+          }
+        },
+        {
+          "rank": 5,
+          "embedding_id": "MK-MP-050__SF003",
+          "parent_id": "MK-MP-050",
+          "score": 0.4818,
+          "category": "Plant Use",
+          "knowledge_type": "Traditional environmental observations",
+          "matched_fact": "The jumias of Modhupur Garh also used forest plants for treating domestic animals.",
+          "source": {
+            "citation": "Dey, S. (2004). Degrading Forest Environment and Local Garo Females in Modhupur Garh, Bangladesh. MPhil Thesis, Department of Geography and Environment, University of Dhaka.",
+            "page": "69-70"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "status": "rejected",
+    "reason": "Low transformer relevance to grounding dataset",
+    "failed_checks": [
+      "low_embedding_relevance"
+    ],
+    "chunk_id": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf:p3:c0000",
+    "source_document": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf",
+    "page": "3",
+    "file_type": "pdf",
+    "raw_text_preview": "Results and Discussion We revealed the total number of Garo households in our study site was 100. Family sizes were comparatively big ranging from 4 to 11 people as most of the families were combined. Average household size was 6.5. Fifty three p ercent of the total population was male and the remaining was female. The literacy rate of the Garo was satisfactory. We found the literacy rate 74%. Among them highest percentage was in primary level (45%) followed by secondary (17%) and higher seconda",
+    "raw_text_truncated": true,
+    "embedding_screen": {
+      "best_score": 0.5064,
+      "probable_relevance": "low",
+      "suggested_action": "manual_review_or_reject",
+      "top_matches": [
+        {
+          "rank": 1,
+          "embedding_id": "MK-MP-058__SF001",
+          "parent_id": "MK-MP-058",
+          "score": 0.5064,
+          "category": "Farming Adaptation",
+          "knowledge_type": "Agricultural adaptation strategies",
+          "matched_fact": "Garo females grew different crops at a time in the same jum plot for household consumption.",
+          "source": {
+            "citation": "Dey, S. (2004). Degrading Forest Environment and Local Garo Females in Modhupur Garh, Bangladesh. MPhil Thesis, Department of Geography and Environment, University of Dhaka.",
+            "page": "124-125"
+          }
+        },
+        {
+          "rank": 2,
+          "embedding_id": "MK-MP-068__SF004",
+          "parent_id": "MK-MP-068",
+          "score": 0.4628,
+          "category": "Farming Adaptation",
+          "knowledge_type": "Agricultural adaptation strategies",
+          "matched_fact": "Traditional poor Garo families take boiled potatoes as their main breakfast and lunch item.",
+          "source": {
+            "citation": "Dey, S. (2004). Degrading Forest Environment and Local Garo Females in Modhupur Garh, Bangladesh. MPhil Thesis, Department of Geography and Environment, University of Dhaka.",
+            "page": "107-109"
+          }
+        },
+        {
+          "rank": 3,
+          "embedding_id": "MK-MP-058__SF007",
+          "parent_id": "MK-MP-058",
+          "score": 0.4516,
+          "category": "Farming Adaptation",
+          "knowledge_type": "Agricultural adaptation strategies",
+          "matched_fact": "The subsistence economic pattern of the Garo community is about to be extinct mainly due to destruction of the natural forest.",
+          "source": {
+            "citation": "Dey, S. (2004). Degrading Forest Environment and Local Garo Females in Modhupur Garh, Bangladesh. MPhil Thesis, Department of Geography and Environment, University of Dhaka.",
+            "page": "124-125"
+          }
+        },
+        {
+          "rank": 4,
+          "embedding_id": "MK-MP-058__SF003",
+          "parent_id": "MK-MP-058",
+          "score": 0.3959,
+          "category": "Farming Adaptation",
+          "knowledge_type": "Agricultural adaptation strategies",
+          "matched_fact": "When crops were cut down Garo females had time for amusements and only household works.",
+          "source": {
+            "citation": "Dey, S. (2004). Degrading Forest Environment and Local Garo Females in Modhupur Garh, Bangladesh. MPhil Thesis, Department of Geography and Environment, University of Dhaka.",
+            "page": "124-125"
+          }
+        },
+        {
+          "rank": 5,
+          "embedding_id": "MK-NF-001__SF001",
+          "parent_id": "MK-NF-001",
+          "score": 0.3956,
+          "category": "Farming Adaptation",
+          "knowledge_type": "Agricultural adaptation strategies",
+          "matched_fact": "Garo farmers use plain land for rain-fed Aman and Aus rice cultivation, and use gentle slopes between tilla hills for growing maize, groundnut, and mustard with minimum tillage.",
+          "source": {
+            "citation": "Uddin MS, Ahmed R, Khan MFK, Khan MASA, Rahman MS (2017). Traditional farming system of Garo tribe in Netrokona district of Bangladesh. Journal of Agroforestry and Environment, Vol 1, Issue 1",
+            "page": "4"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "status": "rejected",
+    "reason": "Low transformer relevance to grounding dataset",
+    "failed_checks": [
+      "low_embedding_relevance"
+    ],
+    "chunk_id": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf:p7:c0001",
+    "source_document": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf",
+    "page": "7",
+    "file_type": "pdf",
+    "raw_text_preview": "These are as follows- • Each participant is granted usufruct right over 1 hectares forest land on a year to year renewable basis. • Agricultural inputs in Agroforestry model viz. forest tree seedling, crop seeds, fruits seedling, fertilizer, insecticides given free of cost to the participant by the forest department. • If any participant fails to satisfy the conditions set by the forest department, forest department holds the right to nullify the contract at any stage of contract tenure. • F",
+    "raw_text_truncated": true,
+    "embedding_screen": {
+      "best_score": 0.4566,
+      "probable_relevance": "low",
+      "suggested_action": "manual_review_or_reject",
+      "top_matches": [
+        {
+          "rank": 1,
+          "embedding_id": "MK-NF-025__SF001",
+          "parent_id": "MK-NF-025",
+          "score": 0.4566,
+          "category": "Farming Adaptation",
+          "knowledge_type": "Traditional environmental observations",
+          "matched_fact": "Garo farmers use plough cultivation on plain land for rice transplanting and manage homesteads and forestland as distinct agroforestry systems — agrosilvipastoral for homesteads and agrisilvicultural for forestland.",
+          "source": {
+            "citation": "Uddin MS, Ahmed R, Khan MFK, Khan MASA, Rahman MS (2017). Traditional farming system of Garo tribe in Netrokona district of Bangladesh. Journal of Agroforestry and Environment, Vol 1, Issue 1",
+            "page": "2"
+          }
+        },
+        {
+          "rank": 2,
+          "embedding_id": "MK-NF-023__SF001",
+          "parent_id": "MK-NF-023",
+          "score": 0.4035,
+          "category": "Seasonal Observation",
+          "knowledge_type": "Seasonal forecasting practices",
+          "matched_fact": "Tree species are harvested during the winter season, when trees have a lesser chance of fungal and insect attack due to low temperature and humidity.",
+          "source": {
+            "citation": "Uddin MS, Ahmed R, Khan MFK, Khan MASA, Rahman MS (2017). Traditional farming system of Garo tribe in Netrokona district of Bangladesh. Journal of Agroforestry and Environment, Vol 1, Issue 1",
+            "page": "6"
+          }
+        },
+        {
+          "rank": 3,
+          "embedding_id": "MK-NF-026__SF001",
+          "parent_id": "MK-NF-026",
+          "score": 0.3895,
+          "category": "Plant Use",
+          "knowledge_type": "Traditional environmental observations",
+          "matched_fact": "Garo farmers meet nearly all daily necessities from their own production and collect fodder, fuelwood, timber, medicinal drugs, and agricultural implements directly from the forest.",
+          "source": {
+            "citation": "Uddin MS, Ahmed R, Khan MFK, Khan MASA, Rahman MS (2017). Traditional farming system of Garo tribe in Netrokona district of Bangladesh. Journal of Agroforestry and Environment, Vol 1, Issue 1",
+            "page": "2"
+          }
+        },
+        {
+          "rank": 4,
+          "embedding_id": "MK-MP-061__SF004",
+          "parent_id": "MK-MP-061",
+          "score": 0.3851,
+          "category": "Plant Use",
+          "knowledge_type": "Traditional environmental observations",
+          "matched_fact": "Cattle are fed bamboo leaves, different shrubs from the forest, and grass.",
+          "source": {
+            "citation": "Dey, S. (2004). Degrading Forest Environment and Local Garo Females in Modhupur Garh, Bangladesh. MPhil Thesis, Department of Geography and Environment, University of Dhaka.",
+            "page": "68-69"
+          }
+        },
+        {
+          "rank": 5,
+          "embedding_id": "MK-GW-097__SF001",
+          "parent_id": "MK-GW-097",
+          "score": 0.3811,
+          "category": "Farming Practice",
+          "knowledge_type": "Agricultural adaptation strategies",
+          "matched_fact": "Trees are cut and land is burned. Seeds are broadcast; ash acts as fertilizer and crops grow after rain. Crops grown include paddy, chili, cucumber, pumpkin (Bangui), binni rice, mishi rice, gourd, and ginger. Weeding is done with a sickle.",
+          "source": {
+            "citation": "BARCIK (2012). Garo women's traditional knowledge as a response to Climate Change. Edited by Chiara Perucca.",
+            "page": "56",
+            "location": "Kathalbari, Kalmakanda, Netrokona District, Bangladesh"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "status": "rejected",
+    "reason": "Low transformer relevance to grounding dataset",
+    "failed_checks": [
+      "low_embedding_relevance"
+    ],
+    "chunk_id": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf:p7:c0002",
+    "source_document": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf",
+    "page": "7",
+    "file_type": "pdf",
+    "raw_text": "The participants get several technical supports from forest department. Proper training on how to plant and maintain the plantation is given to them by the forest department. Planting materials such as fertilizer, stick, strings are also provided to them. The forest department does protection from pest, disease and mortality and vacancy filling.",
+    "embedding_screen": {
+      "best_score": 0.5048,
+      "probable_relevance": "low",
+      "suggested_action": "manual_review_or_reject",
+      "top_matches": [
+        {
+          "rank": 1,
+          "embedding_id": "MK-MP-050__SF003",
+          "parent_id": "MK-MP-050",
+          "score": 0.5048,
+          "category": "Plant Use",
+          "knowledge_type": "Traditional environmental observations",
+          "matched_fact": "The jumias of Modhupur Garh also used forest plants for treating domestic animals.",
+          "source": {
+            "citation": "Dey, S. (2004). Degrading Forest Environment and Local Garo Females in Modhupur Garh, Bangladesh. MPhil Thesis, Department of Geography and Environment, University of Dhaka.",
+            "page": "69-70"
+          }
+        },
+        {
+          "rank": 2,
+          "embedding_id": "MK-MP-061__SF004",
+          "parent_id": "MK-MP-061",
+          "score": 0.4548,
+          "category": "Plant Use",
+          "knowledge_type": "Traditional environmental observations",
+          "matched_fact": "Cattle are fed bamboo leaves, different shrubs from the forest, and grass.",
+          "source": {
+            "citation": "Dey, S. (2004). Degrading Forest Environment and Local Garo Females in Modhupur Garh, Bangladesh. MPhil Thesis, Department of Geography and Environment, University of Dhaka.",
+            "page": "68-69"
+          }
+        },
+        {
+          "rank": 3,
+          "embedding_id": "MK-NF-025__SF001",
+          "parent_id": "MK-NF-025",
+          "score": 0.4398,
+          "category": "Farming Adaptation",
+          "knowledge_type": "Traditional environmental observations",
+          "matched_fact": "Garo farmers use plough cultivation on plain land for rice transplanting and manage homesteads and forestland as distinct agroforestry systems — agrosilvipastoral for homesteads and agrisilvicultural for forestland.",
+          "source": {
+            "citation": "Uddin MS, Ahmed R, Khan MFK, Khan MASA, Rahman MS (2017). Traditional farming system of Garo tribe in Netrokona district of Bangladesh. Journal of Agroforestry and Environment, Vol 1, Issue 1",
+            "page": "2"
+          }
+        },
+        {
+          "rank": 4,
+          "embedding_id": "MK-MP-058__SF006",
+          "parent_id": "MK-MP-058",
+          "score": 0.4251,
+          "category": "Farming Adaptation",
+          "knowledge_type": "Agricultural adaptation strategies",
+          "matched_fact": "At present females have been working hard throughout the whole year for home consumption due to changing forest environment.",
+          "source": {
+            "citation": "Dey, S. (2004). Degrading Forest Environment and Local Garo Females in Modhupur Garh, Bangladesh. MPhil Thesis, Department of Geography and Environment, University of Dhaka.",
+            "page": "124-125"
+          }
+        },
+        {
+          "rank": 5,
+          "embedding_id": "MK-MP-054__SF003",
+          "parent_id": "MK-MP-054",
+          "score": 0.423,
+          "category": "Farming Adaptation",
+          "knowledge_type": "Agricultural adaptation strategies",
+          "matched_fact": "The Garos prepared soil for crop cultivation by clearing and burning the forest.",
+          "source": {
+            "citation": "Dey, S. (2004). Degrading Forest Environment and Local Garo Females in Modhupur Garh, Bangladesh. MPhil Thesis, Department of Geography and Environment, University of Dhaka.",
+            "page": "91"
+          }
+        }
+      ]
+    }
+  }
+]

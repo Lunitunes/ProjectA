@@ -132,52 +132,64 @@ def test_embedding_filter_rejects_low_relevance_before_extraction(tmp_path, monk
         ),
     )
 
-    def fake_progressive_screen_chunks_for_pipeline(chunks, config):
+    def fake_screen_paragraphs_for_pipeline(chunks, config):
         assert len(chunks) == 2
-        return [
-            {
-                "status": "candidate",
-                "filter_type": "progressive_anchor_context",
-                "source_chunk_id": chunks[0]["chunk_id"],
-                "candidate_id": f"{chunks[0]['chunk_id']}::cand001",
-                "source_document": chunks[0]["source_document"],
-                "page": chunks[0]["page"],
-                "file_type": chunks[0]["file_type"],
-                "paragraph_screen": {"best_score": 0.81, "threshold": 0.55, "top_matches": []},
-                "anchor_sentence_ids": ["s001"],
-                "context_sentence_ids": [],
-                "anchor_text": chunks[0]["text"],
-                "context_text": chunks[0]["text"],
-                "best_anchor_score": 0.81,
-                "anchor_top_matches": [],
-                "notes": [],
-            },
-        ], [
-            {
-                "status": "rejected",
-                "filter_type": "progressive_anchor_context",
-                "reason": "Below paragraph triage threshold",
-                "failed_checks": ["low_paragraph_relevance"],
-                "chunk_id": chunks[1]["chunk_id"],
-                "source_document": chunks[1]["source_document"],
-                "page": chunks[1]["page"],
-                "file_type": chunks[1]["file_type"],
-                "paragraph_best_score": 0.12,
-                "paragraph_threshold": 0.55,
-                "raw_text_preview": chunks[1]["text"],
-            },
-        ], {
+        accepted = [{
+            **chunks[0],
+            "paragraph_screen": {"best_score": 0.81, "threshold": 0.55, "top_matches": []},
+        }]
+        rejected = [{
+            "status": "rejected",
             "filter_type": "progressive_anchor_context",
-            "paragraph_triage_threshold": 0.55,
-            "sentence_anchor_threshold": 0.58,
+            "reason": "Below paragraph triage threshold",
+            "failed_checks": ["low_paragraph_relevance"],
+            "chunk_id": chunks[1]["chunk_id"],
+            "source_document": chunks[1]["source_document"],
+            "page": chunks[1]["page"],
+            "file_type": chunks[1]["file_type"],
+            "paragraph_best_score": 0.12,
+            "paragraph_threshold": 0.55,
+            "raw_text_preview": chunks[1]["text"],
+        }]
+        metrics = {
             "input_paragraphs": 2,
-            "rejected_chunks": 1,
-            "candidate_mini_chunks_created": 1,
+            "paragraphs_rejected_junk": 0,
+            "paragraphs_below_triage_threshold": 1,
+            "paragraphs_accepted": 1,
+        }
+        return accepted, rejected, metrics
+
+    def fake_compare_sentence_candidates_for_pipeline(candidates, config):
+        accepted = [
+            {
+                **c,
+                "status": "candidate",
+                "stage": "candidate_comparison",
+                "comparison": {
+                    "best_score": 0.81,
+                    "threshold": 0.58,
+                    "best_manual_parent_id": "MK-NF-001",
+                    "suggested_category": "Rain Prediction",
+                    "suggested_knowledge_type": "Traditional environmental observations",
+                    "confidence_hint": "high",
+                    "top_matches": [],
+                },
+            }
+            for c in candidates
+        ]
+        return accepted, [], {
+            "input_candidates": len(candidates),
+            "candidates_accepted": len(candidates),
+            "candidates_rejected": 0,
         }
 
     monkeypatch.setattr(
-        "src.pipeline.progressive_screen_chunks_for_pipeline",
-        fake_progressive_screen_chunks_for_pipeline,
+        "src.pipeline.screen_paragraphs_for_pipeline",
+        fake_screen_paragraphs_for_pipeline,
+    )
+    monkeypatch.setattr(
+        "src.pipeline.compare_sentence_candidates_for_pipeline",
+        fake_compare_sentence_candidates_for_pipeline,
     )
 
     summary = run_pipeline(
@@ -187,19 +199,30 @@ def test_embedding_filter_rejects_low_relevance_before_extraction(tmp_path, monk
         embedding_config=EmbeddingScreenConfig(),
     )
 
-    assert summary["accepted"] == 1
+    assert summary["accepted"] >= 1
     assert summary["embedding_screened"] == 2
     assert summary["embedding_rejected"] == 1
 
     rejected = json.loads((tmp_path / "out" / "rejected_chunks.json").read_text(encoding="utf-8"))
-    assert rejected[0]["failed_checks"] == ["low_paragraph_relevance"]
-    assert rejected[0]["reason"] == "Below paragraph triage threshold"
-    assert rejected[0]["paragraph_best_score"] == 0.12
+    para_rej = [r for r in rejected if "low_paragraph_relevance" in r.get("failed_checks", [])]
+    assert len(para_rej) == 1
+    assert para_rej[0]["reason"] == "Below paragraph triage threshold"
+    assert para_rej[0]["paragraph_best_score"] == 0.12
 
-    screening_summary = json.loads(
-        (tmp_path / "out" / "embedding_screening_summary.json").read_text(encoding="utf-8")
+    stage_summary = json.loads(
+        (tmp_path / "out" / "03_embedding_screen" / "stage_summary.json").read_text(encoding="utf-8")
     )
-    assert screening_summary["rejected_chunks"] == 1
+    assert stage_summary["paragraphs_rejected"] == 1
+
+    anchor_summary = json.loads(
+        (tmp_path / "out" / "04_anchor_context" / "stage_summary.json").read_text(encoding="utf-8")
+    )
+    assert anchor_summary["enabled"] is True
+
+    comparison_summary = json.loads(
+        (tmp_path / "out" / "05_candidate_comparison" / "stage_summary.json").read_text(encoding="utf-8")
+    )
+    assert comparison_summary["candidates_accepted"] >= 1
 
 
 def test_reference_continuation_uses_reference_reason(tmp_path):

@@ -1,0 +1,11 @@
+{
+  "stage": "llm_extraction",
+  "mode": "llm",
+  "input_candidates": 63,
+  "accepted_records": 0,
+  "rejected_records": 63,
+  "llm_calls": 63,
+  "llm_failures": 63,
+  "estimated_prompt_chars": 228216,
+  "estimated_response_chars": 0
+}

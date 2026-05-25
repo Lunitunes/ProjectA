@@ -20,12 +20,10 @@ ENV/
 .env.*
 !.env.example
 
-# Data inputs, generated indexes, and generated outputs
+# Data inputs and generated indexes
 data/input/*
 data/intermediate/*
-data/output/*
 data/indexes/*
-output/*
 
 # Keep folder structure
 !data/input/.gitkeep
@@ -43,6 +41,7 @@ logs/
 Thumbs.db
 
 # IDE/editor files
+.claude/
 .vscode/
 .idea/
 
@@ -57,3 +56,6 @@ dist/
 # Local model/cache files
 models/
 .cache/
+
+# ZIP files
+*.zip

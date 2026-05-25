@@ -146,17 +146,30 @@ def extract_entry(chunk: dict, source_document: str, entry_number: int) -> dict:
 
     For progressive-filter candidates, anchor_text is the evidence source and
     context_text is only used for source/location clarification.
+    When comparison metadata is present (from 05_candidate_comparison), its
+    suggested_category, suggested_knowledge_type, and confidence_hint are used
+    as hints before falling back to keyword heuristics.
     """
     text = chunk.get("anchor_text") or chunk["text"]
     context = chunk.get("context_text") or chunk.get("supporting_context") or ""
+    comparison = chunk.get("comparison", {})
 
-    category = _pick_signal_label(text, _CATEGORY_SIGNALS, "Seasonal Observation")
-    knowledge_type = _pick_signal_label(
-        text,
-        _TYPE_SIGNALS,
-        "Traditional environmental observations",
+    suggested_category = comparison.get("suggested_category", "")
+    category = (
+        suggested_category if suggested_category in CATEGORIES
+        else _pick_signal_label(text, _CATEGORY_SIGNALS, "Seasonal Observation")
     )
+
+    suggested_type = comparison.get("suggested_knowledge_type", "")
+    knowledge_type = (
+        suggested_type if suggested_type in KNOWLEDGE_TYPES
+        else _pick_signal_label(text, _TYPE_SIGNALS, "Traditional environmental observations")
+    )
+
     confidence = _confidence_level(text)
+    if confidence == "Low" and comparison.get("confidence_hint") == "high":
+        confidence = "Medium"
+
     keywords = _extract_keywords(text)
 
     return {

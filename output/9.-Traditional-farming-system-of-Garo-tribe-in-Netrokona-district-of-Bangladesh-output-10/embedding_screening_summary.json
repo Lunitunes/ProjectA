@@ -1,0 +1,15 @@
+{
+  "total_chunks": 21,
+  "high_relevance": 6,
+  "possible_relevance": 10,
+  "low_relevance": 5,
+  "passed_to_extraction": 16,
+  "rejected_before_extraction": 5,
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "top_k": 5,
+  "thresholds": {
+    "high": 0.7,
+    "possible": 0.55
+  },
+  "min_relevance_for_extraction": "possible"
+}

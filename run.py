@@ -152,6 +152,26 @@ def main() -> None:
         default="possible",
         help="Minimum transformer relevance label allowed into extraction.",
     )
+    parser.add_argument(
+        "--extraction-mode",
+        choices=["mock", "llm"],
+        default=None,
+        dest="extraction_mode",
+        help=(
+            "Extraction backend: 'mock' (default, keyword heuristics) or 'llm' "
+            "(Ollama local endpoint). Can also be set via EXTRACTION_MODE env var."
+        ),
+    )
+    parser.add_argument(
+        "--max-llm-candidates",
+        type=int,
+        default=None,
+        dest="max_llm_candidates",
+        help=(
+            "Limit the number of candidates processed by 06_llm_extraction in llm mode. "
+            "Useful for testing on a subset. Has no effect in mock mode."
+        ),
+    )
     args = parser.parse_args()
 
     if args.input is None:
@@ -173,9 +193,16 @@ def main() -> None:
             output_dir,
             embedding_filter=True,
             embedding_config=embedding_config,
+            extraction_mode=args.extraction_mode,
+            max_llm_candidates=args.max_llm_candidates,
         )
     else:
-        summary = run_pipeline(str(input_path), output_dir)
+        summary = run_pipeline(
+            str(input_path),
+            output_dir,
+            extraction_mode=args.extraction_mode,
+            max_llm_candidates=args.max_llm_candidates,
+        )
 
     _print_summary(summary, output_dir)
 

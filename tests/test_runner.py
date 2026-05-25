@@ -38,7 +38,7 @@ def test_cli_mode_preserves_explicit_arguments(tmp_path, monkeypatch):
     output_dir = tmp_path / "out"
     calls = []
 
-    def fake_run_pipeline(input_path, selected_output_dir, embedding_filter=False, embedding_config=None):
+    def fake_run_pipeline(input_path, selected_output_dir, embedding_filter=False, embedding_config=None, extraction_mode=None, llm_config=None, max_llm_candidates=None):
         calls.append((input_path, selected_output_dir, embedding_filter, embedding_config))
         return _summary()
 
@@ -63,7 +63,7 @@ def test_cli_mode_uses_numbered_default_when_output_dir_omitted(tmp_path, monkey
     input_file.write_text("Mandi farmers observe rainfall before sowing crops.", encoding="utf-8")
     calls = []
 
-    def fake_run_pipeline(input_path, selected_output_dir, embedding_filter=False, embedding_config=None):
+    def fake_run_pipeline(input_path, selected_output_dir, embedding_filter=False, embedding_config=None, extraction_mode=None, llm_config=None, max_llm_candidates=None):
         calls.append((input_path, selected_output_dir, embedding_filter, embedding_config))
         return _summary()
 
@@ -86,7 +86,7 @@ def test_guided_mode_prompts_for_input_and_output(tmp_path, monkeypatch):
     responses = iter([str(input_file), str(output_dir), "y"])
     calls = []
 
-    def fake_run_pipeline(input_path, selected_output_dir, embedding_filter=False, embedding_config=None):
+    def fake_run_pipeline(input_path, selected_output_dir, embedding_filter=False, embedding_config=None, extraction_mode=None, llm_config=None, max_llm_candidates=None):
         calls.append((input_path, selected_output_dir, embedding_filter, embedding_config))
         return _summary()
 
@@ -108,7 +108,7 @@ def test_cli_embedding_filter_passes_embedding_config(tmp_path, monkeypatch):
     output_dir = tmp_path / "out"
     calls = []
 
-    def fake_run_pipeline(input_path, selected_output_dir, embedding_filter=False, embedding_config=None):
+    def fake_run_pipeline(input_path, selected_output_dir, embedding_filter=False, embedding_config=None, extraction_mode=None, llm_config=None, max_llm_candidates=None):
         calls.append((input_path, selected_output_dir, embedding_filter, embedding_config))
         return {
             **_summary(),
@@ -144,7 +144,7 @@ def test_cli_can_disable_default_embedding_filter(tmp_path, monkeypatch):
     output_dir = tmp_path / "out"
     calls = []
 
-    def fake_run_pipeline(input_path, selected_output_dir, embedding_filter=False, embedding_config=None):
+    def fake_run_pipeline(input_path, selected_output_dir, embedding_filter=False, embedding_config=None, extraction_mode=None, llm_config=None, max_llm_candidates=None):
         calls.append((input_path, selected_output_dir, embedding_filter, embedding_config))
         return _summary()
 

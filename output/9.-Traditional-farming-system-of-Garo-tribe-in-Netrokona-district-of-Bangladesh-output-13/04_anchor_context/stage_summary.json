@@ -1,0 +1,11 @@
+{
+  "stage": "anchor_context",
+  "enabled": true,
+  "paragraphs_sent_to_sentence_filter": 16,
+  "sentences_detected": 158,
+  "sentences_embedded": 145,
+  "anchor_sentences_found": 63,
+  "candidate_mini_chunks_created": 23,
+  "anchor_rejected": 0,
+  "sentence_anchor_threshold": 0.58
+}

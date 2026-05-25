@@ -1,0 +1,25 @@
+{
+  "run_id": "20260513T134455Z",
+  "input_path": "data\\input\\9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf",
+  "output_path": "output\\9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh-output-2",
+  "total_runtime_seconds": 0.1411,
+  "peak_memory_mb": 33.4,
+  "average_cpu_percent": 0.2,
+  "input_files": 1,
+  "pdf_files": 1,
+  "txt_files": 0,
+  "chunks_created": 23,
+  "accepted_entries": 14,
+  "rejected_chunks": 9,
+  "validation_errors": 0,
+  "ingestion_warnings": 0,
+  "stage_timings": {
+    "ingestion_seconds": 0.1203,
+    "chunking_seconds": 0.0,
+    "prefilter_seconds": 0.0005,
+    "extraction_seconds": 0.011,
+    "validation_seconds": 0.0,
+    "deduplication_seconds": 0.0021,
+    "reporting_seconds": 0.0035
+  }
+}

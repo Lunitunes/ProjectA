@@ -1,0 +1,54 @@
+[
+  {
+    "status": "rejected",
+    "reason": "Research methodology section",
+    "failed_checks": [
+      "research_methodology_section"
+    ],
+    "chunk_id": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf:p2:c0001",
+    "source_document": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf",
+    "page": "2",
+    "file_type": "pdf",
+    "raw_text_preview": "We explored the techniques of traditional farming system of Garo tribe. The purpose of this study is to provide insights of the indigenous knowledge of Garos practiced on plain land, homestead and forest land management that would be useful to the agricultural department, relevant non -government organization, and forest department in the efforts to support their livelihoods. Material and Methods: The study was conducted in Durgapur upazila (sub-district) of Netrokona district, Bangladesh. Durga",
+    "raw_text_truncated": true
+  },
+  {
+    "status": "rejected",
+    "reason": "Research methodology section",
+    "failed_checks": [
+      "research_methodology_section"
+    ],
+    "chunk_id": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf:p2:c0002",
+    "source_document": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf",
+    "page": "2",
+    "file_type": "pdf",
+    "raw_text_preview": "Soil pH varies from 6 to 6.5 (Rashid, 1991). We purposively selected Durgapur upazila of Netrakona district as maximum number of Garo tribe lived in this upazila. We collected the list of Garo villages from Durgapur upazila statistics office. There were five villages in where Garos are dominant. Two v illages namely Fulbari and Nollapara were selected randomly. We found 100 Garo households in these two villages. A total of 40 households were selected randomly for interviewing. Sampling intensity",
+    "raw_text_truncated": true
+  },
+  {
+    "status": "rejected",
+    "reason": "References section / bibliographic material",
+    "failed_checks": [
+      "references_section"
+    ],
+    "chunk_id": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf:p8:c0001",
+    "source_document": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf",
+    "page": "8",
+    "file_type": "pdf",
+    "raw_text_preview": "References BBS (Bangladesh Bureau of Statistics), 1992. Bangladesh Population Cens us 1991, Zilla series: Bandarban. Ministry of planning, Government of the people’s Republics of Bangladesh, Dhaka, Bangladesh. De Wall, B. R. 1994. Using indigenous knowledge to improve agriculture and natural resource management. Human Organization. 53 (2): 123-131. Burling, R. 1997. The Strong Women of Modhupur. The University Press Limited, Dhaka1000, Bangladesh. 274p. Dwivedi A.P.1993. Forest : Non -Wood Resou",
+    "raw_text_truncated": true
+  },
+  {
+    "status": "rejected",
+    "reason": "References section / bibliographic material",
+    "failed_checks": [
+      "references_section"
+    ],
+    "chunk_id": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf:p9:c0000",
+    "source_document": "9.-Traditional-farming-system-of-Garo-tribe-in-Netrokona-district-of-Bangladesh.pdf",
+    "page": "9",
+    "file_type": "pdf",
+    "raw_text_preview": "Wisdom: Indigenous Knowledge and Practices in Bangladesh . N.A. Khan (ed), BARCIK, Dhaka, 2000, pp15-21. Oviedo, G. and Maffi, K. 2000. Towand a Biocultural Approach to Conserving the Deversity of life in the World’s Eco - regions. Indigenous and traditional peoples of the world and Ecoregion conservation. PP. 4 -32.WWF, Gland, Switzerland. Rashid H.E. 1991. Geograpry of Bangladesh. Un iversity Press Limited. Dhak-1000.FAO, 1988; Land Resources Appraisal Of Bangladesh for Agricultural Developmen",
+    "raw_text_truncated": true
+  }
+]

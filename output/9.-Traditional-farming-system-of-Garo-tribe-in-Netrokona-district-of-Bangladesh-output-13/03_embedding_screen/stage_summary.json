@@ -1,0 +1,11 @@
+{
+  "stage": "embedding_screen",
+  "enabled": true,
+  "input_chunks": 21,
+  "paragraphs_rejected_junk": 0,
+  "paragraphs_embedded": 21,
+  "paragraphs_below_threshold": 5,
+  "paragraphs_sent_to_sentence_filter": 16,
+  "paragraph_triage_threshold": 0.55,
+  "rejected_paragraphs": 5
+}

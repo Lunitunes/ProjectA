@@ -322,6 +322,12 @@ def _split_sentences(text: str) -> list[dict]:
     return sentences
 
 
+_SECTION_HEADING_RE = re.compile(
+    r"^(abstract|keywords?|introduction|methodology|methods?|"
+    r"conclusions?|acknowledgements?|references|bibliography)\s*[:.]?\s*$"
+)
+
+
 def _sentence_noise_checks(sentence: str) -> list[str]:
     lower = sentence.lower().strip()
     if len(lower) < 20:
@@ -332,6 +338,8 @@ def _sentence_noise_checks(sentence: str) -> list[str]:
         return ["metadata_sentence"]
     if re.match(r"^(table|figure|fig\.|source:)\b", lower):
         return ["caption_or_table_sentence"]
+    if _SECTION_HEADING_RE.match(lower):
+        return ["section_heading_only"]
     return []
 
 
@@ -648,3 +656,268 @@ def progressive_screen_chunks_for_pipeline(
         config.records_path,
     )
     return progressive_screen_chunks(chunks, model, index, records, config)
+
+
+# ---------------------------------------------------------------------------
+# Separated stage functions: paragraph triage, sentence windowing, comparison
+# ---------------------------------------------------------------------------
+
+def _load_model_and_index(config: EmbeddingScreenConfig):
+    """Load sentence transformer model and FAISS index."""
+    try:
+        from sentence_transformers import SentenceTransformer
+    except ImportError as exc:
+        raise RuntimeError(
+            "sentence-transformers is not installed. Run: pip install sentence-transformers"
+        ) from exc
+    try:
+        import faiss  # noqa: F401
+    except ImportError as exc:
+        raise RuntimeError("faiss-cpu is not installed. Run: pip install faiss-cpu") from exc
+
+    model = SentenceTransformer(MODEL_NAME)
+    dataset = load_dataset(config.dataset_path)
+    records = build_embedding_records(dataset)
+    index, records = get_or_build_index(records, model, config.index_path, config.records_path)
+    return model, index, records
+
+
+def screen_paragraphs(
+    chunks: list[dict],
+    model,
+    index,
+    records: list[dict],
+    config: EmbeddingScreenConfig,
+) -> tuple[list[dict], list[dict], dict]:
+    """Paragraph-level triage: junk check + embedding + threshold.
+
+    Returns (accepted_paragraphs, rejected, metrics).
+    Each accepted paragraph carries a paragraph_screen dict for downstream stages.
+    """
+    metrics: dict = {
+        "stage": "embedding_screen",
+        "paragraph_triage_threshold": config.paragraph_triage_threshold,
+        "input_paragraphs": len(chunks),
+        "paragraphs_rejected_junk": 0,
+        "paragraphs_embedded": 0,
+        "paragraphs_below_triage_threshold": 0,
+        "paragraphs_accepted": 0,
+        "average_paragraph_score": 0.0,
+    }
+    accepted: list[dict] = []
+    rejected: list[dict] = []
+    scores: list[float] = []
+
+    ready: list[dict] = []
+    for chunk in chunks:
+        checks = _junk_checks(_raw_text(chunk))
+        if checks:
+            metrics["paragraphs_rejected_junk"] += 1
+            rejected.append(_rejected_record(chunk, _junk_reason(checks), checks))
+        else:
+            ready.append(chunk)
+
+    results = screen_chunks(ready, model, index, records, config.top_k)
+    metrics["paragraphs_embedded"] = len(results)
+
+    for chunk, result in zip(ready, results):
+        score = float(result["best_score"])
+        scores.append(score)
+        if score < config.paragraph_triage_threshold:
+            metrics["paragraphs_below_triage_threshold"] += 1
+            rejected.append(_rejected_record(
+                chunk,
+                "Below paragraph triage threshold",
+                ["low_paragraph_relevance"],
+                details={
+                    "paragraph_best_score": round(score, 4),
+                    "paragraph_threshold": config.paragraph_triage_threshold,
+                },
+            ))
+        else:
+            metrics["paragraphs_accepted"] += 1
+            accepted.append({
+                **chunk,
+                "paragraph_screen": {
+                    "best_score": round(score, 4),
+                    "threshold": config.paragraph_triage_threshold,
+                    "top_matches": result["top_matches"],
+                },
+            })
+
+    metrics["average_paragraph_score"] = (
+        round(sum(scores) / len(scores), 4) if scores else 0.0
+    )
+    return accepted, rejected, metrics
+
+
+def create_sentence_candidates(
+    accepted_paragraphs: list[dict],
+    config: EmbeddingScreenConfig,
+) -> tuple[list[dict], list[dict], dict]:
+    """Create one sentence-window candidate per usable sentence (no embedding comparison).
+
+    Each sentence becomes a candidate; context window is attached but no relevance
+    scoring is performed here. Quality filtering only rejects structurally unusable
+    sentences (empty, too short, metadata, headings).
+
+    Returns (candidates, quality_rejected, metrics).
+    """
+    metrics: dict = {
+        "stage": "anchor_context",
+        "context_window": config.context_window,
+        "input_paragraphs": len(accepted_paragraphs),
+        "sentences_detected": 0,
+        "sentences_rejected_noise": 0,
+        "candidates_created": 0,
+    }
+    candidates: list[dict] = []
+    quality_rejected: list[dict] = []
+
+    for paragraph in accepted_paragraphs:
+        sentences = _split_sentences(_raw_text(paragraph))
+        metrics["sentences_detected"] += len(sentences)
+        sentence_by_index = {s["index"]: s for s in sentences}
+
+        for sentence in sentences:
+            checks = _sentence_noise_checks(sentence["text"])
+            if checks:
+                metrics["sentences_rejected_noise"] += 1
+                chunk_id = paragraph.get("chunk_id", "unknown")
+                quality_rejected.append({
+                    "status": "rejected",
+                    "stage": "anchor_context",
+                    "reason": "Sentence failed quality check",
+                    "failed_checks": checks,
+                    "source_chunk_id": chunk_id,
+                    "candidate_id": f"{chunk_id}::{sentence['id']}",
+                    "source_document": paragraph.get("source_document", "unknown"),
+                    "page": paragraph.get("page", "page not available"),
+                    "anchor_text": sentence["text"],
+                })
+                continue
+
+            anchor_index = sentence["index"]
+            context_indices: set[int] = set()
+            for offset in range(-config.context_window, config.context_window + 1):
+                target = anchor_index + offset
+                if target in sentence_by_index:
+                    context_indices.add(target)
+
+            ordered_context = [sentence_by_index[i] for i in sorted(context_indices)]
+            context_sentence_ids = [
+                s["id"] for s in ordered_context if s["index"] != anchor_index
+            ]
+            context_text = " ".join(s["text"] for s in ordered_context)
+            chunk_id = paragraph.get("chunk_id", "unknown")
+            candidates.append({
+                "status": "candidate",
+                "stage": "anchor_context",
+                "source_chunk_id": chunk_id,
+                "candidate_id": f"{chunk_id}::{sentence['id']}",
+                "source_document": paragraph.get("source_document", "unknown"),
+                "page": paragraph.get("page", "page not available"),
+                "file_type": paragraph.get("file_type", "unknown"),
+                "anchor_sentence_id": sentence["id"],
+                "anchor_text": sentence["text"],
+                "context_sentence_ids": context_sentence_ids,
+                "context_text": context_text,
+                "context_window": config.context_window,
+                "paragraph_screen": paragraph.get("paragraph_screen", {}),
+            })
+
+    metrics["candidates_created"] = len(candidates)
+    return candidates, quality_rejected, metrics
+
+
+def compare_sentence_candidates(
+    candidates: list[dict],
+    model,
+    index,
+    records: list[dict],
+    config: EmbeddingScreenConfig,
+) -> tuple[list[dict], list[dict], dict]:
+    """Embed each candidate's anchor_text and compare against the manual dataset.
+
+    Returns (accepted_with_comparison, rejected, metrics).
+    Accepted candidates receive a comparison dict with score, hints, and top matches.
+    """
+    threshold = config.sentence_anchor_threshold
+    metrics: dict = {
+        "stage": "candidate_comparison",
+        "sentence_relevance_threshold": threshold,
+        "input_candidates": len(candidates),
+        "candidates_accepted": 0,
+        "candidates_rejected": 0,
+        "average_anchor_score": 0.0,
+    }
+    accepted: list[dict] = []
+    rejected: list[dict] = []
+    scores: list[float] = []
+
+    if not candidates:
+        return accepted, rejected, metrics
+
+    anchor_texts = [c["anchor_text"] for c in candidates]
+    results = _search_texts(anchor_texts, model, index, records, config.top_k)
+
+    for candidate, result in zip(candidates, results):
+        score = float(result["best_score"])
+        scores.append(score)
+        top_matches = result["top_matches"]
+
+        if score < threshold:
+            metrics["candidates_rejected"] += 1
+            rejected.append({
+                "status": "rejected",
+                "stage": "candidate_comparison",
+                "reason": "Below sentence relevance threshold",
+                "failed_checks": ["low_sentence_relevance"],
+                "candidate_id": candidate["candidate_id"],
+                "source_document": candidate["source_document"],
+                "page": candidate["page"],
+                "anchor_text": candidate["anchor_text"],
+                "best_score": round(score, 4),
+                "threshold": threshold,
+            })
+        else:
+            metrics["candidates_accepted"] += 1
+            best_match = top_matches[0] if top_matches else {}
+            confidence_hint = "high" if score >= 0.70 else "possible"
+            accepted.append({
+                **candidate,
+                "status": "candidate",
+                "stage": "candidate_comparison",
+                "comparison": {
+                    "best_score": round(score, 4),
+                    "threshold": threshold,
+                    "best_manual_parent_id": best_match.get("parent_id", ""),
+                    "suggested_category": best_match.get("category", ""),
+                    "suggested_knowledge_type": best_match.get("knowledge_type", ""),
+                    "confidence_hint": confidence_hint,
+                    "top_matches": top_matches,
+                },
+            })
+
+    metrics["average_anchor_score"] = (
+        round(sum(scores) / len(scores), 4) if scores else 0.0
+    )
+    return accepted, rejected, metrics
+
+
+def screen_paragraphs_for_pipeline(
+    chunks: list[dict],
+    config: EmbeddingScreenConfig,
+) -> tuple[list[dict], list[dict], dict]:
+    """Load model/index and run paragraph-level triage for use in run_pipeline()."""
+    model, index, records = _load_model_and_index(config)
+    return screen_paragraphs(chunks, model, index, records, config)
+
+
+def compare_sentence_candidates_for_pipeline(
+    candidates: list[dict],
+    config: EmbeddingScreenConfig,
+) -> tuple[list[dict], list[dict], dict]:
+    """Load model/index and compare sentence candidates for use in run_pipeline()."""
+    model, index, records = _load_model_and_index(config)
+    return compare_sentence_candidates(candidates, model, index, records, config)
