@@ -1,0 +1,13 @@
+sources:
+  - file_name: example_mandi_garo_climate_source.pdf
+    citation: "Example Author (2026). Example Mandi/Garo climate knowledge source."
+    community: "Mandi/Garo"
+    location: "Mymensingh, Bangladesh"
+    expected: true
+    notes: "Replace this example with the real source inventory before processing."
+  - file_name: example_context_source.pdf
+    citation: "Example Author (2026). Non-target comparison context."
+    community: "Comparison/context"
+    location: "Bangladesh"
+    expected: false
+    notes: "Do not mix non-target knowledge into the accepted Mandi/Garo dataset."

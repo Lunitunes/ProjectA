@@ -1,0 +1,33 @@
+confidence_thresholds:
+  high: 0.80
+  medium: 0.50
+  low: 0.20
+
+filter_thresholds:
+  accept_score: 2
+  reject_score: -2
+  min_raw_text_length: 40
+
+embedding:
+  model_name: sentence-transformers/all-MiniLM-L6-v2
+  relevance_threshold: 0.55
+
+llm:
+  enabled: false
+
+accepted_confidence_levels:
+  - High
+  - Medium
+  - Low
+
+output_folders:
+  extracted_text: extracted_text
+  chunks: chunks
+  filtered: filtered
+  embedded_screening: embedded_screening
+  llm_candidates: llm_candidates
+  valid: valid
+  flagged: flagged
+  rejected: rejected
+  logs: logs
+  reports: reports

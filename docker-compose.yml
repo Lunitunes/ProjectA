@@ -1,0 +1,19 @@
+services:
+  pipeline:
+    build: .
+    volumes:
+      - ./data:/app/data
+      - ./runs:/app/runs
+    command:
+      - --input
+      - data/raw_pdfs
+      - --manual-dataset
+      - data/manual_dataset/combined_dataset.json
+      - --dry-run
+
+  tests:
+    build: .
+    volumes:
+      - .:/app
+    entrypoint: python
+    command: -m pytest -q

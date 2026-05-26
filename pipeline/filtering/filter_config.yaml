@@ -1,0 +1,35 @@
+positive_signals:
+  - Mandi
+  - Garo
+  - agriculture
+  - farming
+  - forest
+  - climate
+  - rainfall
+  - drought
+  - adaptation
+  - land
+  - crops
+  - plants
+  - traditional knowledge
+  - Indigenous knowledge
+  - Bangladesh
+  - Netrokona
+  - Modhupur
+  - Haluaghat
+  - Mymensingh
+  - Tangail
+
+negative_signals:
+  - methodology
+  - literature review
+  - abstract
+  - references
+  - citation
+  - sample size
+  - questionnaire
+  - data collection
+  - statistical analysis
+  - author
+  - journal
+  - DOI
